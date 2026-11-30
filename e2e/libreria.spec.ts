@@ -127,3 +127,40 @@ test('libreria: schede delle categorie, esercizi dentro, ricerca da fuori', asyn
     await prova.chiudi()
   }
 })
+
+test('libreria: lo sport di un esercizio si scrive, si cerca e si ripropone', async () => {
+  const prova = await avvia()
+  try {
+    const { pagina } = prova
+    await creaArchivio(pagina)
+    await prepara(pagina)
+    await vaiA(pagina, 'Configurazione')
+    await pagina.locator('.config-tabs-top').getByRole('button', { name: 'Libreria esercizi' }).click()
+
+    await pagina.getByRole('button', { name: 'Nuovo esercizio' }).click()
+    await pagina.getByLabel('Nome *').fill('Affondo a muro')
+    await pagina.getByPlaceholder('Scrivi o scegli la categoria…').fill('Mobilità')
+    await pagina.keyboard.press('Enter')
+    await pagina.getByLabel('Sport (opzionale)').fill('Pallavolo')
+    await pagina.getByRole('button', { name: 'Salva', exact: true }).first().click()
+    await expect(pagina.getByRole('heading', { name: 'Nuovo esercizio' })).toHaveCount(0)
+
+    // per sport, anche insieme alla categoria
+    await pagina.getByPlaceholder('Cerca categoria, distretto o esercizio…').fill('pallavolo mobi')
+    await expect(pagina.locator('.riga-esercizio')).toHaveCount(1)
+    await expect(pagina.locator('.riga-esercizio .tag-riga', { hasText: 'Pallavolo' })).toBeVisible()
+    await pagina.screenshot({ path: join(FOTO, '22b-libreria-sport.png'), fullPage: true })
+    await pagina.getByPlaceholder('Cerca categoria, distretto o esercizio…').fill('')
+
+    // gli sport gia' usati si propongono a chi crea il successivo
+    await pagina.getByRole('button', { name: 'Nuovo esercizio' }).click()
+    await pagina.locator('.sport-proposti').getByRole('button', { name: 'Pallavolo' }).click()
+    await expect(pagina.getByLabel('Sport (opzionale)')).toHaveValue('Pallavolo')
+    await pagina.screenshot({ path: join(FOTO, '22c-libreria-sport-modulo.png') })
+    await pagina.getByRole('button', { name: 'Annulla' }).click()
+
+    expect(prova.errori, 'errori nella console').toEqual([])
+  } finally {
+    await prova.chiudi()
+  }
+})

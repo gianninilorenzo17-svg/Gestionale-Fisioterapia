@@ -78,6 +78,10 @@ Specifica originale e feedback dell'utente sono nei file `prompt-*.md` alla radi
   (`stili/16-dose.css`, `.voce-…`), **senza confronti con la dose**; resta l'avviso se il dolore sale tre settimane
   con il carico. La tabella `fase_dose` e `categorie.conta_come` non si usano più (restano per il cestino e per la
   migrazione). Prove: `dose`, `dose-aggiornamento`, `carico-settimane`, `e2e/dose.spec.ts`, `e2e/carico.spec.ts`.
+- Lo **sport** di un esercizio (`esercizi.sport`, migrazione 81, piu' sport separati da virgola) serve solo a
+  ritrovarlo: non entra in nessun documento. La regola di ricerca e' una sola, `corrispondePerSport` in
+  `shared/varianti.ts` (anche «pallavolo salto»: le altre parole si cercano in nome e categoria), usata in seduta
+  (`daProporre`: i risultati per sport non hanno il limite di dodici), in Libreria e nelle progressioni.
 - **Nomi lunghi**: nella riga della seduta il nome sta su una riga con i puntini e le icone subito accanto;
   nelle schede del paziente (finestra e PDF, con e senza immagini) va a capo fino a due righe.
 - **Monopodalico**: l'esercizio in libreria ha `gambe` (`due` / `scelta` / `una`). Su quelli «a

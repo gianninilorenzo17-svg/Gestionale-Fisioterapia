@@ -17,7 +17,11 @@ export const esercizi: ArgomentoGuida = {
     'nome alternativo',
     'inglese',
     'cercare',
-    'valori di default'
+    'valori di default',
+    'sport',
+    'sport specifico',
+    'pallavolo',
+    'calcio'
   ],
   blocchi: [
     {
@@ -36,10 +40,25 @@ export const esercizi: ArgomentoGuida = {
             'Premi **Nuovo esercizio**.',
             'Scrivi il **Nome** e scegli la **Categoria**. Il distretto si sceglie nello stesso campo: l’elenco ha prima le categorie e poi i loro distretti.',
             'Se vuoi, scrivi un **Nome alternativo** (di solito il nome in inglese): serve solo a ritrovare l’esercizio quando lo cerchi, in libreria, nelle sedute e nelle progressioni. Sulla scheda e nei documenti si legge sempre e solo il **Nome**.',
+            'Se l’esercizio è specifico di uno sport, scrivilo in **Sport** (più di uno: separali con una virgola). Gli sport già usati compaiono sotto la casella: un clic e li aggiungi.',
             'Scegli il **Tipo (per la dose)**: Rinforzo, Pliometria estensiva, Pliometria intensiva o Non conta (vedi **Dose per seduta e per settimana**).',
             'Nel campo **Gambe** scegli una delle tre voci: **Due**, **A scelta in seduta** (squat, CMJ, affondi…) oppure **Sempre una** (single leg hop…).',
             'Scrivi i valori di partenza: **Serie**, **Ripetizioni**, **Carico** (con la sua unità) e **Recupero**. **Cluster per serie** e **RIR** compaiono solo se la categoria li prevede.',
             'Premi **Salva**. Cliccare fuori dalla finestra salva lo stesso.'
+          ]
+        }
+      ]
+    },
+    {
+      titolo: 'Come si cercano gli esercizi di uno sport',
+      elementi: [
+        'La categoria resta quella del lavoro (salto, forza…): lo sport serve solo a ritrovare l’esercizio.',
+        {
+          punti: [
+            'In seduta apri la ricerca per aggiungere un esercizio e scrivi lo sport, per esempio **pallavolo**: escono tutti i suoi esercizi, raggruppati per categoria.',
+            'Per restringere aggiungi il tipo di lavoro o una parte del nome: **pallavolo salto**.',
+            'Vale anche in Libreria e quando aggiungi uno step a una progressione.',
+            'Lo sport non si scrive sulla scheda del paziente né nei documenti.'
           ]
         }
       ]

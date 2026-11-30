@@ -20,7 +20,7 @@ import type {
   UltimaVolta
 } from '../../../../shared/types'
 import { caricoTesto, recuperoTesto, rirTesto, volumeTesto } from '../../../../shared/dosaggio'
-import { esercizioCorrisponde, nomeStep } from '../../../../shared/varianti'
+import { corrispondePerSport, esercizioCorrisponde, nomeStep } from '../../../../shared/varianti'
 import {
   contaRighe,
   serieDellaRiga,
@@ -387,6 +387,8 @@ export function sezioneAmmetteStep(categoriaEsercizio: number | undefined, della
 // Cosa elencare sotto alla casella di ricerca di una sezione. Cercando si trova
 // per nome, ma anche per categoria: spesso non si ha in mente un esercizio
 // preciso ("mi serve qualcosa di propriocettiva"), si ha in mente il tipo di lavoro.
+// Scrivendo uno sport escono tutti i suoi esercizi, raggruppati per categoria:
+// il limite di dodici vale solo per gli altri risultati.
 export function daProporre(
   s: SezioneBuilder,
   testoRicerca: string,
@@ -398,13 +400,20 @@ export function daProporre(
   const presenti = new Set(s.righe.map((r) => r.esercizio_id))
   const nomeCategoria = (cid: number): string => categorie.find((c) => c.id === cid)?.nome ?? '?'
   if (ricerca.length >= 2) {
-    return libreria
-      .filter(
-        (e) =>
-          !presenti.has(e.id) &&
-          (esercizioCorrisponde(e, ricerca) || nomeCategoria(e.categoria_id).toLowerCase().includes(ricerca))
+    const liberi = libreria.filter((e) => !presenti.has(e.id))
+    const delloSport = liberi
+      .filter((e) => corrispondePerSport(e, nomeCategoria(e.categoria_id), ricerca))
+      .sort(
+        (a, b) =>
+          nomeCategoria(a.categoria_id).localeCompare(nomeCategoria(b.categoria_id), 'it') ||
+          a.nome.localeCompare(b.nome, 'it')
       )
-      .slice(0, 12)
+    const altri = liberi.filter(
+      (e) =>
+        !delloSport.includes(e) &&
+        (esercizioCorrisponde(e, ricerca) || nomeCategoria(e.categoria_id).toLowerCase().includes(ricerca))
+    )
+    return [...delloSport, ...altri.slice(0, 12)]
   }
   return proposte(s, templateCats, categorie, libreria).filter((e) => !presenti.has(e.id))
 }

@@ -6,6 +6,7 @@ import { getDb } from './db'
 import { eliminaConCestino, nomeDi } from './cestino'
 import { validaImmagine, validaLink } from './validazione'
 import { progressioniConEsercizio, progressioniConVariante } from './progressioni'
+import { elencoSport } from '../shared/varianti'
 import type { EsercizioInput, VarianteEsercizio, VarianteInput } from '../shared/types'
 import { tipoEsercizioValido, type Gambe, type TipoEsercizio } from '../shared/dose'
 
@@ -24,6 +25,9 @@ export function impostaTipo(id: number, tipo: TipoEsercizio | null): void {
   validaTipo(tipo)
   getDb().prepare('UPDATE esercizi SET tipo = ? WHERE id = ?').run(tipo, id)
 }
+
+const sportDaSalvare = (testo: string | null | undefined): string | null =>
+  elencoSport(testo).join(', ') || null
 
 // Sta nel database (quindi cifrata e inclusa nel backup della cartella) come
 // data URL. Il peso massimo tiene il file sotto controllo.
@@ -58,7 +62,7 @@ export function elencoEsercizi(includiArchiviati: boolean): unknown[] {
   }
   const esercizi = db
     .prepare(
-      `SELECT e.id, e.nome, e.nome_alternativo, e.categoria_id, e.serie_default, e.cluster_default,
+      `SELECT e.id, e.nome, e.nome_alternativo, e.sport, e.categoria_id, e.serie_default, e.cluster_default,
               e.ripetizioni_default, e.rir_default, e.carico_default, e.unita_carico,
               e.recupero_cluster_default,
               e.recupero_default, e.nota_tecnica, e.link, e.gambe, e.tipo, e.archiviato,
@@ -176,11 +180,11 @@ export function creaEsercizio(data: EsercizioInput): number {
           `INSERT INTO esercizi (nome, nome_alternativo, categoria_id, serie_default, cluster_default,
                                  ripetizioni_default, rir_default, carico_default, unita_carico,
                                  recupero_cluster_default,
-                                 recupero_default, nota_tecnica, link, gambe, tipo)
+                                 recupero_default, nota_tecnica, link, gambe, tipo, sport)
            VALUES (@nome, @nome_alternativo, @categoria_id, @serie_default, @cluster_default,
                    @ripetizioni_default, @rir_default, @carico_default, @unita_carico,
                    @recupero_cluster_default,
-                   @recupero_default, @nota_tecnica, @link, @gambe, @tipo)`
+                   @recupero_default, @nota_tecnica, @link, @gambe, @tipo, @sport)`
         )
         .run({
           ...campi,
@@ -188,7 +192,8 @@ export function creaEsercizio(data: EsercizioInput): number {
           nome_alternativo: campi.nome_alternativo?.trim() || null,
           link: campi.link?.trim() || null,
           gambe: campi.gambe ?? 'due',
-          tipo: campi.tipo ?? null
+          tipo: campi.tipo ?? null,
+          sport: sportDaSalvare(campi.sport)
         })
         .lastInsertRowid
     )
@@ -207,6 +212,7 @@ export function aggiornaEsercizio(id: number, data: EsercizioInput): void {
     db.prepare(
       `UPDATE esercizi SET nome = @nome,
        nome_alternativo = CASE WHEN @cambia_alternativo = 1 THEN @nome_alternativo ELSE nome_alternativo END,
+       sport = CASE WHEN @cambia_sport = 1 THEN @sport ELSE sport END,
        categoria_id = @categoria_id,
        serie_default = @serie_default, cluster_default = @cluster_default,
        ripetizioni_default = @ripetizioni_default, rir_default = @rir_default,
@@ -222,6 +228,8 @@ export function aggiornaEsercizio(id: number, data: EsercizioInput): void {
       nome: campi.nome.trim(),
       nome_alternativo: campi.nome_alternativo?.trim() || null,
       cambia_alternativo: campi.nome_alternativo === undefined ? 0 : 1,
+      sport: sportDaSalvare(campi.sport),
+      cambia_sport: campi.sport === undefined ? 0 : 1,
       link: campi.link?.trim() || null,
       gambe: campi.gambe ?? null,
       tipo: campi.tipo ?? null,

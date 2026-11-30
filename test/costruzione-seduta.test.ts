@@ -535,3 +535,18 @@ test('Dose: eccezione sulla riga e obiettivo della sezione', () => {
   s = riduciSezioni(s, { tipo: 'annulla' })
   assert.deepEqual(contaSeduta(s.sezioni, [squat]), { 'forza:20': 3 })
 })
+
+test('Cercando uno sport escono tutti i suoi esercizi, oltre il limite di dodici', () => {
+  const categorie = [categoria(10, 'Salto'), categoria(20, 'Forza')]
+  const delloSport = Array.from({ length: 15 }, (_, i) => ({
+    ...esercizio(100 + i, `Esercizio ${String(i).padStart(2, '0')}`, i < 5 ? 10 : 20, i < 5 ? 'Salto' : 'Forza'),
+    sport: 'Pallavolo'
+  }))
+  const altro = { ...esercizio(200, 'Calcio al pallone', 10, 'Salto'), sport: 'Calcio' }
+  const sezione = { sezione_id: null, nome: 'Libera', righe: [] } as unknown as Parameters<typeof daProporre>[0]
+  const trova = (q: string): EsercizioConCategoria[] => daProporre(sezione, q, {}, categorie, [...delloSport, altro])
+  assert.equal(trova('pallavolo').length, 15)
+  assert.deepEqual([...new Set(trova('pallavolo').map((e) => e.categoria_id))], [20, 10], 'raggruppati per categoria')
+  assert.equal(trova('pallavolo salto').length, 5)
+  assert.equal(trova('esercizio').length, 12, 'per nome resta il limite')
+})

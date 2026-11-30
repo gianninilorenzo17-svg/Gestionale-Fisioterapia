@@ -54,6 +54,9 @@ export interface Esercizio {
   // Un secondo nome (di solito in inglese) per ritrovare l'esercizio cercando.
   // Non si scrive mai su sedute, schede o documenti.
   nome_alternativo: string | null
+  // Gli sport per cui e' specifico, separati da virgola ("Pallavolo, Calcio").
+  // Serve solo a ritrovarlo cercando: non si scrive mai su schede o documenti.
+  sport: string | null
   categoria_id: number
   serie_default: string | null
   // A cluster: quanti cluster per serie, e le ripetizioni sono per cluster.
@@ -107,6 +110,8 @@ export interface EsercizioInput {
   nome: string
   // Se manca resta com'e'; null (o vuoto) lo toglie.
   nome_alternativo?: string | null
+  // Come sopra: se manca resta com'e'.
+  sport?: string | null
   categoria_id: number
   serie_default: string | null
   cluster_default: string | null

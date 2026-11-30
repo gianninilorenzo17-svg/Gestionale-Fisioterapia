@@ -804,3 +804,18 @@
 .scr-indice button.attiva:hover:not(:disabled) {
   background: var(--accent-soft);
 }
+
+/* Gli sport gia' usati, da aggiungere con un clic sotto la casella «Sport». */
+.sport-proposti {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sport-proposti button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}

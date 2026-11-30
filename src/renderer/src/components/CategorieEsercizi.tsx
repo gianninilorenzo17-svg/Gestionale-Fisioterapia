@@ -11,7 +11,7 @@ import { useRiordinoSalvato } from '../riordino'
 import { daPrecarico, ricorda } from '../precarico'
 import { TIPI_ESERCIZIO, type TipoEsercizio } from '../../../shared/dose'
 import Tendina from './Tendina'
-import { esercizioCorrisponde } from '../../../shared/varianti'
+import { corrispondePerSport, esercizioCorrisponde } from '../../../shared/varianti'
 
 // La prima pagina della libreria: le categorie degli esercizi.
 //
@@ -121,7 +121,7 @@ export default function CategorieEsercizi({
 
   const q = ricerca.trim().toLowerCase()
   const dellaRicerca = (e: EsercizioConCategoria): boolean =>
-    q === '' || esercizioCorrisponde(e, q)
+    q === '' || esercizioCorrisponde(e, q) || corrispondePerSport(e, e.categoria_nome, q)
   // Una categoria e i suoi distretti: gli esercizi stanno nell'uno o negli altri.
   const idDentro = (id: number): number[] => [id, ...figliDi(id).map((f) => f.id)]
   const trovatiEsercizi = q === '' ? [] : esercizi.filter(dellaRicerca)

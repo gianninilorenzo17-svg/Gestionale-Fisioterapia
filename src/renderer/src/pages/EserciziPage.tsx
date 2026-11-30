@@ -40,11 +40,13 @@ import {
   ripetizioniTesto,
   volumeTesto
 } from '../../../shared/dosaggio'
+import { elencoSport } from '../../../shared/varianti'
 
 interface FormState {
   id: number | null
   nome: string
   nome_alternativo: string
+  sport: string
   categoria_id: number | ''
   serie_default: string
   cluster_default: string
@@ -72,6 +74,7 @@ const FORM_VUOTO: FormState = {
   id: null,
   nome: '',
   nome_alternativo: '',
+  sport: '',
   categoria_id: '',
   serie_default: '',
   cluster_default: '',
@@ -174,6 +177,7 @@ export default function EserciziPage(): React.JSX.Element {
     const data: EsercizioInput = {
       nome: form.nome,
       nome_alternativo: form.nome_alternativo.trim() || null,
+      sport: elencoSport(form.sport).join(', ') || null,
       categoria_id: form.categoria_id,
       serie_default: form.serie_default.trim() || null,
       // Fuori da una categoria a cluster i due campi non si vedono nemmeno:
@@ -260,6 +264,13 @@ export default function EserciziPage(): React.JSX.Element {
           .filter(Boolean)
           .join(' · ') || `4 × (3 × 2) · rec. 15" tra i cluster, 2' tra le serie`
 
+  // Gli sport gia' scritti su altri esercizi, da aggiungere con un clic: cosi'
+  // non nascono due modi di scrivere lo stesso sport.
+  const sportNelForm = elencoSport(form?.sport)
+  const sportDaProporre = elencoSport(esercizi.map((e) => e.sport ?? '').join(','))
+    .filter((s) => !sportNelForm.some((x) => x.toLowerCase() === s.toLowerCase()))
+    .sort((a, b) => a.localeCompare(b, 'it'))
+
   // Apre il form di modifica caricando l'immagine, che l'elenco non trasporta.
   const apriModifica = async (e: EsercizioConCategoria): Promise<void> => {
     try {
@@ -269,6 +280,7 @@ export default function EserciziPage(): React.JSX.Element {
         id: e.id,
         nome: e.nome,
         nome_alternativo: e.nome_alternativo ?? '',
+        sport: e.sport ?? '',
         categoria_id: e.categoria_id,
         serie_default: e.serie_default ?? '',
         cluster_default: e.cluster_default ?? '',
@@ -421,6 +433,11 @@ export default function EserciziPage(): React.JSX.Element {
                   <b>{e.nome}</b>
                   {e.nome_alternativo && <span className="hint"> · {e.nome_alternativo}</span>}
                   <PillTipo tipo={e.tipo} />
+                  {elencoSport(e.sport).map((s) => (
+                    <span className="tag-riga" key={s}>
+                      {s}
+                    </span>
+                  ))}
                   {e.gambe === 'scelta' && <span className="tag-riga">1 o 2 gambe</span>}
                   {e.gambe === 'una' && <span className="tag-riga">una gamba</span>}
                   {e.varianti.length > 0 && (
@@ -593,6 +610,28 @@ export default function EserciziPage(): React.JSX.Element {
                   onCambia={(id) => setForm({ ...form, categoria_id: id })}
                 />
               </label>
+              <label>
+                Sport (opzionale)
+                <input
+                  value={form.sport}
+                  placeholder="es. Pallavolo, Calcio"
+                  onChange={(e) => setForm({ ...form, sport: e.target.value })}
+                />
+              </label>
+              {sportDaProporre.length > 0 && (
+                <div className="sport-proposti">
+                  {sportDaProporre.map((s) => (
+                    <button
+                      type="button"
+                      key={s}
+                      title={`Aggiungi ${s}`}
+                      onClick={() => setForm({ ...form, sport: [...sportNelForm, s].join(', ') })}
+                    >
+                      <Plus size={13} /> {s}
+                    </button>
+                  ))}
+                </div>
+              )}
               <label>
                 Tipo (per la dose)
                 <Tendina

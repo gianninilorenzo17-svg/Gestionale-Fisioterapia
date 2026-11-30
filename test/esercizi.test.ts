@@ -22,7 +22,7 @@ import {
 } from '../src/main/esercizi'
 import { elencoCestino, ripristina } from '../src/main/cestino'
 import type { EsercizioInput } from '../src/shared/types'
-import { esercizioCorrisponde } from '../src/shared/varianti'
+import { corrispondePerSport, elencoSport, esercizioCorrisponde } from '../src/shared/varianti'
 
 // Un archivio cifrato tutto suo, in una cartella temporanea.
 archivioDiProva()
@@ -262,4 +262,28 @@ test('L\'immagine dell\'esercizio: solo immagini vere e leggere, e si legge a pa
   impostaImmagine(id, null)
   assert.equal(leggiImmagine(id), null)
   assert.throws(() => leggiImmagine(999999), /non trovato/)
+})
+
+test('Lo sport: si salva ripulito, si trova cercando, resta se non lo si passa e si toglie', () => {
+  const cat = creaCategoria('Esercizi sport')
+  const id = creaEsercizio(esercizio(cat, 'Salto a muro', { sport: ' Pallavolo ,beach  volley, pallavolo,' }))
+  type Riga = { id: number; nome: string; sport: string | null; categoria_nome: string }
+  const riga = (): Riga => (elencoEsercizi(false) as Riga[]).find((e) => e.id === id)!
+  assert.equal(riga().sport, 'Pallavolo, beach volley')
+  const trova = (q: string): boolean => corrispondePerSport(riga(), 'Pliometria', q)
+  assert.equal(trova('pallavolo'), true)
+  assert.equal(trova('pallav'), true)
+  assert.equal(trova('beach volley'), true)
+  assert.equal(trova('pallavolo muro'), true, 'si restringe col nome')
+  assert.equal(trova('pallavolo pliometria'), true, 'e con la categoria')
+  assert.equal(trova('pallavolo forza'), false)
+  assert.equal(trova('calcio'), false)
+  assert.equal(trova('pa'), false, 'due lettere non bastano')
+  assert.equal(trova('muro'), false, 'senza lo sport non è una ricerca per sport')
+
+  aggiornaEsercizio(id, esercizio(cat, 'Salto a muro'))
+  assert.equal(riga().sport, 'Pallavolo, beach volley')
+  aggiornaEsercizio(id, esercizio(cat, 'Salto a muro', { sport: ' , ' }))
+  assert.equal(riga().sport, null)
+  assert.deepEqual(elencoSport(null), [])
 })

@@ -64,6 +64,11 @@ supera con *Ulteriori informazioni → Esegui comunque*.
 Le versioni vere dell'app sono quelle di `package.json` e dei tag `vX.Y.Z`: le sezioni «giro di
 feedback» qui sopra sono precedenti e usavano una numerazione propria.
 
+### v0.5.31
+
+- Sugli esercizi c’è la casella «Sport»: la categoria resta quella del lavoro e lo sport serve a ritrovarli
+- Scrivendo lo sport in seduta, in libreria o nelle progressioni escono tutti i suoi esercizi (anche «pallavolo salto»)
+
 ### v0.5.30
 
 - La settimana si apre già scorsa sul giorno di oggi, anche tornandoci dal menu

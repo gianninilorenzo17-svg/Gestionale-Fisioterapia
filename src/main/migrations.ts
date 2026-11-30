@@ -2016,6 +2016,10 @@ export const MIGRATIONS: string[] = [
   //      quella dell'esercizio.
   `
   ALTER TABLE esercizio_varianti ADD COLUMN immagine TEXT;
+  `,
+  // 81: lo sport per cui un esercizio e' specifico, per ritrovarlo cercando.
+  `
+  ALTER TABLE esercizi ADD COLUMN sport TEXT;
   `
 ]
 

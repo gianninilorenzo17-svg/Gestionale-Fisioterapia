@@ -8,7 +8,7 @@ import type {
   StepProgressione
 } from '../../../shared/types'
 import Tendina from './Tendina'
-import { esercizioCorrisponde, nomeStep } from '../../../shared/varianti'
+import { corrispondePerSport, esercizioCorrisponde, nomeStep } from '../../../shared/varianti'
 import { errMsg } from '../lib'
 import { useRiordinoSalvato } from '../riordino'
 import { toastErrore } from './Toast'
@@ -331,7 +331,12 @@ function EditorProgressione({
   }
 
   const q = ricerca.trim().toLowerCase()
-  const trovati = libreria.filter((e) => (q === '' ? false : esercizioCorrisponde(e, q))).slice(0, 10)
+  // Per sport si vedono tutti; per nome i primi dieci.
+  const delloSport = q === '' ? [] : libreria.filter((e) => corrispondePerSport(e, e.categoria_nome, q))
+  const trovati = [
+    ...delloSport,
+    ...libreria.filter((e) => q !== '' && !delloSport.includes(e) && esercizioCorrisponde(e, q)).slice(0, 10)
+  ]
 
   return (
     <div className="editor-progressione">
