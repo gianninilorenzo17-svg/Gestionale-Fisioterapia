@@ -142,7 +142,7 @@ function RigaSeduta({
         </span>
         {alVolo && dose && (
           <Tendina
-            className={`select-variante${r.conta ? ' con-variante' : ''}`}
+            className={`select-variante select-conta${r.conta ? ' con-variante' : ''}`}
             title={`In cosa conta ${r.nome}`}
             value={r.conta ?? ''}
             onChange={(e) =>

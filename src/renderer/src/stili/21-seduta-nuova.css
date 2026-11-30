@@ -684,3 +684,8 @@
 .righe-seduta .riga-esercizio .riga-testata { flex-wrap: nowrap; overflow-wrap: break-word; }
 .righe-seduta .riga-esercizio .riga-testata > .item-nome { display: flex; flex: 1 1 0; min-width: 140px; }
 .righe-seduta .riga-esercizio .riga-testata > .select-variante { flex: 0 1 auto; min-width: 90px; max-width: 220px; }
+
+/* «In cosa conta» di un esercizio al volo: l'elenco aperto e' largo quanto il
+   bottone, che quindi ha una misura fissa in cui «Eccentrica» e «Non conta»
+   stanno su una riga. */
+.righe-seduta .riga-esercizio .riga-testata > .select-variante.select-conta { flex: none; width: 140px; }

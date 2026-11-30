@@ -64,6 +64,10 @@ supera con *Ulteriori informazioni → Esegui comunque*.
 Le versioni vere dell'app sono quelle di `package.json` e dei tag `vX.Y.Z`: le sezioni «giro di
 feedback» qui sopra sono precedenti e usavano una numerazione propria.
 
+### v0.5.32
+
+- Per gli esercizi solo per quella seduta, la casella della dose è più larga: «Non conta» ed «Eccentrica» si leggono su una riga
+
 ### v0.5.31
 
 - Sugli esercizi c’è la casella «Sport»: la categoria resta quella del lavoro e lo sport serve a ritrovarli
