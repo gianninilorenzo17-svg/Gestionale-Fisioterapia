@@ -3,15 +3,18 @@ import type { Progressione, ProgressioneGruppo, ProgressioniFase } from '../../.
 import { nomeStep } from '../../../shared/varianti'
 import { errMsg } from '../lib'
 import { toastErrore } from './Toast'
+import { daPrecarico } from '../precarico'
 import Aiuto from './Aiuto'
 
 // Le progressioni di una fase: quali scale di esercizi suggerisce la fase.
 // Si spunta un gruppo intero (valgono anche quelle che ci aggiungerai dopo) o
 // una progressione sola. Palestra e campo hanno ognuno le sue.
 export default function ProgressioniFaseTab({ faseId }: { faseId: number }): React.JSX.Element {
-  const [gruppi, setGruppi] = useState<ProgressioneGruppo[]>([])
-  const [progressioni, setProgressioni] = useState<Progressione[]>([])
-  const [scelte, setScelte] = useState<ProgressioniFase>({ gruppo_ids: [], progressione_ids: [] })
+  const [gruppi, setGruppi] = useState<ProgressioneGruppo[]>(() => daPrecarico('progGruppi', []))
+  const [progressioni, setProgressioni] = useState<Progressione[]>(() => daPrecarico('progressioni', []))
+  const [scelte, setScelte] = useState<ProgressioniFase>(() =>
+    daPrecarico(`progFase:${faseId}`, { gruppo_ids: [], progressione_ids: [] })
+  )
 
   const carica = useCallback(async (): Promise<void> => {
     try {

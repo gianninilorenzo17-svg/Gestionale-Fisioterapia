@@ -14,6 +14,7 @@ import { attendiCopie, backupDiChiusura, copiaInCorso, copiaPrimaDellaMigrazione
 import { impostaCopiaPrimaDelleMigrazioni, impostaDopoApertura } from './db'
 import { installaQuestionariPronti } from './questionari-pronti'
 import { barraDisegnata } from './finestre'
+import { proveInSottofondo } from './prove-in-sottofondo'
 import { ripulisciTemporanei, usaCartellaTemporanei } from './temporanei'
 import icona from '../../resources/icon.png?asset'
 
@@ -24,6 +25,9 @@ import icona from '../../resources/icon.png?asset'
 usaCartellaTemporanei(
   join(app.getPath('temp'), app.isPackaged ? 'riabilitazione-sportiva' : 'riabilitazione-sportiva (dev)')
 )
+
+// prima che il programma sia pronto e che nasca qualunque finestra
+proveInSottofondo()
 
 // Una sola copia del programma alla volta: l'archivio e' cifrato e si apre con
 // la password, e due copie aperte insieme (due avvii, un doppio clic, un

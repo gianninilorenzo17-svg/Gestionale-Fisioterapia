@@ -251,7 +251,8 @@ dell'area, o in un file nuovo. Niente dati veri: solo cartelle temporanee.
 cartella temporanea sua: `e2e/app.ts` avvia Electron con `RIABILITAZIONE_CARTELLA_PROVA`, che
 `src/main/cartelle-di-avvio.ts` usa per impostazioni e dati (ignorata nel programma installato).
 Una prova fallisce anche se la pagina scrive errori nella console, comprese le violazioni della
-CSP. Le schermate restano in `e2e-risultati/schermate` (fuori da git): guardarle quando si tocca
+CSP. Durante le prove le finestre sono invisibili e non prendono il fuoco (`main/prove-in-sottofondo.ts`;
+`RIAB_PROVE_VISIBILI=1` per guardarle). Le schermate restano in `e2e-risultati/schermate` (fuori da git): guardarle quando si tocca
 l'interfaccia. Gira nel job Windows della CI, che le allega come artefatto.
 
 Il **contratto dei canali** sta in `src/shared/canali.ts`: `Canali` (firma di ogni canale) e

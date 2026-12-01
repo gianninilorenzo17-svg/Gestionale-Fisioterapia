@@ -5,6 +5,7 @@ import { useRiordinoSalvato } from '../riordino'
 import { errMsg } from '../lib'
 import { toastErrore } from './Toast'
 import { chiedi } from './Conferma'
+import { daPrecarico } from '../precarico'
 import Aiuto from './Aiuto'
 import SceltaCategorie from './SceltaCategorie'
 import { MenuObiettivo, PillObiettivo } from './dose/comune'
@@ -13,9 +14,9 @@ import { MenuObiettivo, PillObiettivo } from './dose/comune'
 // libreria si spuntano (nome, categorie e obiettivo stanno la'); una sezione
 // solo di questa fase ha i suoi.
 export default function StrutturaFase({ faseId }: { faseId: number }): React.JSX.Element {
-  const [sezioni, setSezioni] = useState<SezioneConCategorie[]>([])
-  const [libreria, setLibreria] = useState<SezioneLibreria[]>([])
-  const [categorie, setCategorie] = useState<Categoria[]>([])
+  const [sezioni, setSezioni] = useState<SezioneConCategorie[]>(() => daPrecarico(`sezioni:${faseId}`, []))
+  const [libreria, setLibreria] = useState<SezioneLibreria[]>(() => daPrecarico('sezioniLibreria', []))
+  const [categorie, setCategorie] = useState<Categoria[]>(() => daPrecarico('categorie', []))
   const [selSez, setSelSez] = useState<number | null>(null)
   const [nuova, setNuova] = useState<string | null>(null)
   const [edit, setEdit] = useState<{ id: number; nome: string } | null>(null)

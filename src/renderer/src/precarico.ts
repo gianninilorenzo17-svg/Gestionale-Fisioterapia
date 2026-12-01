@@ -63,6 +63,63 @@ export async function precaricaConfigurazione(): Promise<void> {
   ])
 }
 
+// Dentro a una pagina vale la stessa regola: prima di cambiare linguetta o di
+// entrare in una patologia o in una fase si legge quello che si vedra', e solo
+// dopo si cambia; il componente parte da li' (daPrecarico) e rilegge in
+// silenzio. Si legge a ogni clic, quindi non compare mai un elenco vecchio.
+async function leggiTutto(letture: Record<string, Promise<unknown>>): Promise<void> {
+  await Promise.all(
+    Object.entries(letture).map(([chiave, lettura]) =>
+      lettura.then(ricorda<unknown>(chiave)).catch(() => undefined)
+    )
+  )
+}
+
+export type VistaLibreria = 'esercizi' | 'progressioni' | 'sezioni' | 'dosi'
+
+export function preparaLibreria(vista: VistaLibreria): Promise<void> {
+  const api = window.api
+  if (vista === 'sezioni') {
+    return leggiTutto({ sezioniLibreria: api.sezioniLibreria.list(), categorie: api.categorie.list() })
+  }
+  if (vista === 'dosi') {
+    return leggiTutto({ doseModelli: api.dose.modelli(), doseFasi: api.dose.fasi() })
+  }
+  if (vista === 'progressioni') {
+    return leggiTutto({
+      progGruppi: api.progressioni.gruppi(),
+      progressioni: api.progressioni.list(),
+      esercizi: api.esercizi.list(false)
+    })
+  }
+  return Promise.resolve()
+}
+
+export function preparaPatologia(patologiaId: number): Promise<void> {
+  const api = window.api
+  return leggiTutto({
+    [`fasi:${patologiaId}`]: api.fasi.list(patologiaId),
+    distretti: api.distretti.list(),
+    [`patologiaDistretti:${patologiaId}`]: api.patologie.distretti(patologiaId)
+  })
+}
+
+export function preparaFase(faseId: number): Promise<void> {
+  const api = window.api
+  return leggiTutto({
+    [`sezioni:${faseId}`]: api.sezioni.list(faseId),
+    sezioniLibreria: api.sezioniLibreria.list(),
+    categorie: api.categorie.list(),
+    [`obiettivi:${faseId}`]: api.obiettivi.list(faseId),
+    progGruppi: api.progressioni.gruppi(),
+    progressioni: api.progressioni.list(),
+    [`progFase:${faseId}`]: api.progressioni.fase(faseId),
+    doseModelli: api.dose.modelli(),
+    [`doseFase:${faseId}`]: api.dose.modelloFase(faseId),
+    [`testFase:${faseId}`]: api.testAvanzamento.list(faseId)
+  })
+}
+
 // Prima di aprire una sezione (Pazienti, Settimana) si legge quello che mostra al
 // primo disegno: finche' non e' arrivato resta in vista la pagina di prima, e la
 // nuova compare gia' piena invece di vuotarsi e riempirsi. Non blocca mai: se la
@@ -71,7 +128,15 @@ export async function preparaSezione(sezione: string): Promise<void> {
   const api = window.api
   try {
     if (sezione === 'pazienti') {
-      ricorda<unknown>('pazienti')(await api.pazienti.list())
+      // anche i gruppi: arrivando dopo, l'elenco si divideva in riquadri e scendeva
+      const [pazienti, gruppi, patologie] = await Promise.all([
+        api.pazienti.list(),
+        api.gruppi.list(),
+        api.patologie.list()
+      ])
+      ricorda<unknown>('pazienti')(pazienti)
+      ricorda<unknown>('gruppi')(gruppi)
+      ricorda<unknown>('patologie')(patologie)
     } else if (sezione === 'settimana') {
       const lunedi = lunediDi(new Date())
       const domenica = new Date(lunedi)

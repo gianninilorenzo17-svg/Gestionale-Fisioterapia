@@ -64,6 +64,12 @@ supera con *Ulteriori informazioni → Esegui comunque*.
 Le versioni vere dell'app sono quelle di `package.json` e dei tag `vX.Y.Z`: le sezioni «giro di
 feedback» qui sopra sono precedenti e usavano una numerazione propria.
 
+### v0.5.34
+
+- Libreria, patologie e fasi: cambiando linguetta o entrando, le schermate compaiono già piene
+- Elenco pazienti: i riquadri dei gruppi ci sono da subito, senza far scendere la pagina
+- Per chi sviluppa: le prove dell’interfaccia girano in finestre invisibili
+
 ### v0.5.33
 
 - Seduta: tolta la riga «Qui conta come…» sotto gli esercizi; si cambia e si torna al normale dalla barretta colorata (voce «Automatico»)

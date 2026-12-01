@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { daPrecarico } from '../precarico'
 import { Pencil, Plus, Replace, Trash2, X } from 'lucide-react'
 import type {
   DatiStep,
@@ -23,9 +24,9 @@ import SceltaConRicerca from './SceltaConRicerca'
 // stessa (con una dose diversa su ogni step). A sinistra l'elenco per
 // gruppo, a destra la progressione scelta.
 export default function ProgressioniLibreria(): React.JSX.Element {
-  const [gruppi, setGruppi] = useState<ProgressioneGruppo[]>([])
-  const [progressioni, setProgressioni] = useState<Progressione[]>([])
-  const [libreria, setLibreria] = useState<EsercizioConCategoria[]>([])
+  const [gruppi, setGruppi] = useState<ProgressioneGruppo[]>(() => daPrecarico('progGruppi', []))
+  const [progressioni, setProgressioni] = useState<Progressione[]>(() => daPrecarico('progressioni', []))
+  const [libreria, setLibreria] = useState<EsercizioConCategoria[]>(() => daPrecarico('esercizi', []))
   const [selId, setSelId] = useState<number | null>(null)
   const [aggiungi, setAggiungi] = useState<'gruppo' | 'progressione' | null>(null)
   const [nome, setNome] = useState('')

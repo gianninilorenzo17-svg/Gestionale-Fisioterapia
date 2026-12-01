@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Archive,
   ArchiveRestore,
@@ -28,7 +28,7 @@ import RitaglioImmagine from '../components/RitaglioImmagine'
 import Modale from '../components/Modale'
 import MenuAltro from '../components/MenuAltro'
 import { errMsg } from '../lib'
-import { daPrecarico, ricorda } from '../precarico'
+import { daPrecarico, preparaLibreria, ricorda, type VistaLibreria } from '../precarico'
 import type { Dosaggio } from '../../../shared/dosaggio'
 import Tendina from '../components/Tendina'
 import { TIPI_ESERCIZIO, type Gambe, type TipoEsercizio } from '../../../shared/dose'
@@ -117,7 +117,14 @@ export default function EserciziPage(): React.JSX.Element {
   const [giroCategorie, setGiroCategorie] = useState(0)
   // Le linguette della libreria: gli esercizi (che si aprono dalle schede delle
   // loro categorie), le progressioni, le sezioni della seduta e le dosi.
-  const [vista, setVista] = useState<'esercizi' | 'progressioni' | 'sezioni' | 'dosi'>('esercizi')
+  const [vista, setVista] = useState<VistaLibreria>('esercizi')
+  // La linguetta cambia a lettura fatta; fra due clic di fila vince l'ultimo.
+  const richiestaVista = useRef(0)
+  const apriVista = async (nuova: VistaLibreria): Promise<void> => {
+    const mia = ++richiestaVista.current
+    await preparaLibreria(nuova)
+    if (mia === richiestaVista.current) setVista(nuova)
+  }
   // Nelle caselle in cui si sceglie l'elenco e' a due livelli: prima le
   // categorie, e premendone una i suoi distretti, scritti col loro nome e basta.
   const vociCategorie = categorie
@@ -518,7 +525,7 @@ export default function EserciziPage(): React.JSX.Element {
         <button
           className={vista === 'esercizi' ? 'active' : ''}
           onClick={() => {
-            setVista('esercizi')
+            void apriVista('esercizi')
             // Premuta da dentro una categoria, riporta alle schede.
             setGiroCategorie((g) => g + 1)
           }}
@@ -527,14 +534,14 @@ export default function EserciziPage(): React.JSX.Element {
         </button>
         <button
           className={vista === 'progressioni' ? 'active' : ''}
-          onClick={() => setVista('progressioni')}
+          onClick={() => void apriVista('progressioni')}
         >
           Progressioni
         </button>
-        <button className={vista === 'sezioni' ? 'active' : ''} onClick={() => setVista('sezioni')}>
+        <button className={vista === 'sezioni' ? 'active' : ''} onClick={() => void apriVista('sezioni')}>
           Sezioni
         </button>
-        <button className={vista === 'dosi' ? 'active' : ''} onClick={() => setVista('dosi')}>
+        <button className={vista === 'dosi' ? 'active' : ''} onClick={() => void apriVista('dosi')}>
           Dosi
         </button>
       </div>

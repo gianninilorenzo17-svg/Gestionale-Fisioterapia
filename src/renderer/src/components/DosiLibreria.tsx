@@ -3,6 +3,7 @@ import { VOCI, type DoseModello, type Voce, type VoceModello } from '../../../sh
 import type { FaseConModello } from '../../../shared/types'
 import { errMsg } from '../lib'
 import { toastErrore } from './Toast'
+import { daPrecarico } from '../precarico'
 import Aiuto from './Aiuto'
 import CrudList from './CrudList'
 import Tendina from './Tendina'
@@ -11,8 +12,8 @@ import { PillVoce } from './dose/comune'
 // Libreria → Dosi: i modelli (dose per seduta e volte a settimana, con le
 // indicazioni) e quale modello usa ogni fase.
 export default function DosiLibreria(): React.JSX.Element {
-  const [modelli, setModelli] = useState<DoseModello[]>([])
-  const [fasi, setFasi] = useState<FaseConModello[]>([])
+  const [modelli, setModelli] = useState<DoseModello[]>(() => daPrecarico('doseModelli', []))
+  const [fasi, setFasi] = useState<FaseConModello[]>(() => daPrecarico('doseFasi', []))
   const [selId, setSelId] = useState<number | null>(null)
 
   const load = useCallback(async (): Promise<void> => {

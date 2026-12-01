@@ -108,7 +108,11 @@ test('transizioni: le schermate compaiono gia\' piene', async () => {
         await api.obiettivi.create(f2, 'ROM completo')
         await api.pazienti.setPatologiaFase(pz, pat, f2)
         await api.pazienti.setSeduteSettimana(pz, 3)
+        await api.gruppi.create('Studio')
         const cat = await api.categorie.create('Rinforzo')
+        const sl = await api.sezioniLibreria.create('Sezione di prova')
+        await api.sezioniLibreria.setCategorie(sl, [cat])
+        await api.sezioni.daLibreria(f1, sl, true)
         const ese = await api.esercizi.create({
           nome: 'Leg extension',
           categoria_id: cat,
@@ -261,6 +265,17 @@ test('transizioni: le schermate compaiono gia\' piene', async () => {
       if ((await b.count()) > 0) await m(`config: ${t}`, () => b.click())
     }
     await m('config: apri patologia', () => pagina.locator('main').getByText('Ricostruzione LCA').first().click())
+
+    await m('patologia: apri fase', () => pagina.locator('.scelta-tile').filter({ hasText: 'Iniziale' }).click())
+    for (const t of ['Obiettivi', 'Progressioni', 'Dose', 'Test di avanzamento', 'Struttura della seduta']) {
+      await m(`fase: ${t}`, () => pagina.locator('main .card .config-tabs').getByRole('button', { name: t, exact: true }).click())
+    }
+    await m('config: Libreria esercizi', () => pagina.locator('.config-tabs-top button').filter({ hasText: 'Libreria esercizi' }).click())
+    for (const t of ['Progressioni', 'Sezioni', 'Dosi', 'Esercizi']) {
+      await m(`libreria: ${t}`, () =>
+        pagina.locator('main .step-flow > .config-tabs').getByRole('button', { name: t, exact: true }).click()
+      )
+    }
 
     // ---- impostazioni ----
     await vaiA(pagina, 'Impostazioni')

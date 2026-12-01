@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronRight, Pencil, Plus, Trees, X } from 'lucide-react'
 import type { Distretto, Fase, Obiettivo, Patologia, TestAvanzamento } from '../../../shared/types'
 import CrudList from '../components/CrudList'
-import { daPrecarico, ricorda } from '../precarico'
+import { daPrecarico, preparaFase, preparaPatologia, ricorda } from '../precarico'
 import ProgressioniFaseTab from '../components/ProgressioniFase'
 import DoseFaseTab from '../components/DoseFase'
 import StrutturaFase from '../components/StrutturaFase'
@@ -53,6 +53,20 @@ export default function PatologiePage(): React.JSX.Element {
     void loadFasi()
   }, [selPatId, loadFasi])
 
+  // Si cambia schermata solo quando quello che mostra e' gia' stato letto; fra
+  // due clic di fila vince l'ultimo.
+  const richiesta = useRef(0)
+  const dopo = async (lettura: Promise<void>, mostra: () => void): Promise<void> => {
+    const mia = ++richiesta.current
+    await lettura
+    if (mia === richiesta.current) mostra()
+  }
+  const apriPatologia = (id: number): void =>
+    void dopo(preparaPatologia(id), () => {
+      setFasi(daPrecarico(`fasi:${id}`, []))
+      setSelPatId(id)
+    })
+
   const patSel = patologie.find((p) => p.id === selPatId) ?? null
   const faseSel = fasi.find((f) => f.id === selFaseId) ?? null
 
@@ -64,14 +78,20 @@ export default function PatologiePage(): React.JSX.Element {
 
       {patSel && (
         <div className="briciole">
-          <button className="briciola" onClick={() => setSelPatId(null)}>
+          <button
+            className="briciola"
+            onClick={() => {
+              richiesta.current++
+              setSelPatId(null)
+            }}
+          >
             Patologie
           </button>
           <ChevronRight size={16} />
           <button
             className="briciola"
             disabled={faseSel == null}
-            onClick={() => setSelFaseId(null)}
+            onClick={() => void dopo(preparaPatologia(patSel.id), () => setSelFaseId(null))}
           >
             {patSel.nome}
           </button>
@@ -85,9 +105,14 @@ export default function PatologiePage(): React.JSX.Element {
       )}
 
       {patSel == null ? (
-        <Step1Patologie patologie={patologie} onSelect={setSelPatId} onChanged={loadPatologie} />
+        <Step1Patologie patologie={patologie} onSelect={apriPatologia} onChanged={loadPatologie} />
       ) : faseSel == null ? (
-        <Step2Fasi patologia={patSel} fasi={fasi} onSelect={setSelFaseId} onChanged={loadFasi} />
+        <Step2Fasi
+          patologia={patSel}
+          fasi={fasi}
+          onSelect={(id) => void dopo(preparaFase(id), () => setSelFaseId(id))}
+          onChanged={loadFasi}
+        />
       ) : (
         <section className="card">
           <div className="config-tabs">
@@ -95,7 +120,7 @@ export default function PatologiePage(): React.JSX.Element {
               <button
                 key={t.key}
                 className={tab === t.key ? 'active' : ''}
-                onClick={() => setTab(t.key)}
+                onClick={() => void dopo(preparaFase(faseSel.id), () => setTab(t.key))}
               >
                 {t.label}
               </button>
@@ -538,7 +563,7 @@ function ElencoFasi({
 }
 
 function ObiettiviTab({ faseId }: { faseId: number }): React.JSX.Element {
-  const [obiettivi, setObiettivi] = useState<Obiettivo[]>([])
+  const [obiettivi, setObiettivi] = useState<Obiettivo[]>(() => daPrecarico(`obiettivi:${faseId}`, []))
 
   const load = useCallback(
     (): Promise<void> => window.api.obiettivi.list(faseId).then(setObiettivi),
@@ -580,7 +605,7 @@ function ObiettiviTab({ faseId }: { faseId: number }): React.JSX.Element {
 }
 
 function TestTab({ faseId }: { faseId: number }): React.JSX.Element {
-  const [tests, setTests] = useState<TestAvanzamento[]>([])
+  const [tests, setTests] = useState<TestAvanzamento[]>(() => daPrecarico(`testFase:${faseId}`, []))
 
   const load = useCallback(
     (): Promise<void> => window.api.testAvanzamento.list(faseId).then(setTests),
@@ -626,8 +651,10 @@ function TestTab({ faseId }: { faseId: number }): React.JSX.Element {
 // apre una valutazione obiettiva del paziente. Non vincolano nulla, si possono
 // sempre cambiare al momento.
 function DistrettiPatologia({ patologiaId }: { patologiaId: number }): React.JSX.Element {
-  const [distretti, setDistretti] = useState<Distretto[]>([])
-  const [scelti, setScelti] = useState<number[]>([])
+  const [distretti, setDistretti] = useState<Distretto[]>(() => daPrecarico('distretti', []))
+  const [scelti, setScelti] = useState<number[]>(() =>
+    daPrecarico(`patologiaDistretti:${patologiaId}`, [])
+  )
 
   useEffect(() => {
     void window.api.distretti.list().then(setDistretti)

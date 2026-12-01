@@ -111,8 +111,8 @@ export default function PazientiPage({
   const [filtriAperti, setFiltriAperti] = useState(false)
   const [filtroPatologia, setFiltroPatologia] = useState<number | ''>('')
   const [filtroStato, setFiltroStato] = useState<'' | 'trattamento' | 'concluso'>('')
-  const [patologie, setPatologie] = useState<Patologia[]>([])
-  const [gruppi, setGruppi] = useState<Gruppo[]>([])
+  const [patologie, setPatologie] = useState<Patologia[]>(() => daPrecarico('patologie', []))
+  const [gruppi, setGruppi] = useState<Gruppo[]>(() => daPrecarico('gruppi', []))
   const [nuovo, setNuovo] = useState(false)
   // Il file della pedana scelto da qui: il paziente non e' ancora noto, lo si sceglie nella finestra.
   const [importPedana, setImportPedana] = useState<AnteprimaPedana | null>(null)
@@ -163,8 +163,8 @@ export default function PazientiPage({
 
   useEffect(() => {
     void load()
-    void window.api.patologie.list().then(setPatologie)
-    void window.api.gruppi.list().then(setGruppi)
+    void window.api.patologie.list().then(ricorda<Patologia[]>('patologie')).then(setPatologie)
+    void window.api.gruppi.list().then(ricorda<Gruppo[]>('gruppi')).then(setGruppi)
   }, [])
 
   // Premendo "Pazienti" nel menu si torna all'elenco da qualunque

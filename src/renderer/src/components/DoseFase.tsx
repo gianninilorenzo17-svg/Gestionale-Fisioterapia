@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { intervalloTesto, VOCI, type DoseModello } from '../../../shared/dose'
 import { errMsg } from '../lib'
 import { toastErrore } from './Toast'
+import { daPrecarico } from '../precarico'
 import Aiuto from './Aiuto'
 import Tendina from './Tendina'
 import { PillVoce } from './dose/comune'
@@ -10,8 +11,10 @@ import { PillVoce } from './dose/comune'
 // modello si cambia in Libreria → Dosi, dove si vedono anche tutte le fasi
 // insieme.
 export default function DoseFaseTab({ faseId }: { faseId: number }): React.JSX.Element {
-  const [modelli, setModelli] = useState<DoseModello[]>([])
-  const [scelto, setScelto] = useState<number | null>(null)
+  const [modelli, setModelli] = useState<DoseModello[]>(() => daPrecarico('doseModelli', []))
+  const [scelto, setScelto] = useState<number | null>(
+    () => daPrecarico<DoseModello | null>(`doseFase:${faseId}`, null)?.id ?? null
+  )
 
   useEffect(() => {
     void Promise.all([window.api.dose.modelli(), window.api.dose.modelloFase(faseId)]).then(

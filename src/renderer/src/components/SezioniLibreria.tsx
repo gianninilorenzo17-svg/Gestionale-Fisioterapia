@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Categoria, SezioneLibreria } from '../../../shared/types'
 import { errMsg } from '../lib'
 import { toastErrore } from './Toast'
+import { daPrecarico } from '../precarico'
 import Aiuto from './Aiuto'
 import CrudList from './CrudList'
 import SceltaCategorie from './SceltaCategorie'
@@ -11,8 +12,8 @@ import { MenuObiettivo, PillObiettivo } from './dose/comune'
 // le spuntano. L'obiettivo dice dove va il rinforzo che ci si mette (la
 // pliometria si conta ovunque).
 export default function SezioniLibreria(): React.JSX.Element {
-  const [sezioni, setSezioni] = useState<SezioneLibreria[]>([])
-  const [categorie, setCategorie] = useState<Categoria[]>([])
+  const [sezioni, setSezioni] = useState<SezioneLibreria[]>(() => daPrecarico('sezioniLibreria', []))
+  const [categorie, setCategorie] = useState<Categoria[]>(() => daPrecarico('categorie', []))
   const [selId, setSelId] = useState<number | null>(null)
 
   const load = useCallback((): Promise<void> => window.api.sezioniLibreria.list().then(setSezioni), [])
