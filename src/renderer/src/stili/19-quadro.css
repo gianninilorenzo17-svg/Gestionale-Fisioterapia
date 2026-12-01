@@ -166,7 +166,9 @@
   border-color: var(--accent);
 }
 
+/* la fase in corso e' piena come le fatte, ma senza spunta e con l'alone */
 .q-fase.ora .q-fase-punto {
+  background: var(--accent);
   border-color: var(--accent);
   box-shadow: 0 0 0 5px var(--accent-soft);
 }

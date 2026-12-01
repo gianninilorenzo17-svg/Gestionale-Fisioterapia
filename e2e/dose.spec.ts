@@ -156,11 +156,12 @@ test('dose: da sistemare, sezioni e modello della fase, la riga in seduta', asyn
     // ---- l'eccezione sulla barretta
     await riga(pagina, 'Hip thrust').locator('.barra-dose').click()
     await pagina.locator('.menu-dose').getByRole('button', { name: 'Ipertrofia', exact: true }).click()
-    await expect(riga(pagina, 'Hip thrust').locator('.eccezione-dose')).toContainText('Qui conta come ipertrofia')
+    await expect(riga(pagina, 'Hip thrust').locator('.barra-dose')).toHaveAttribute('title', /conta come Ipertrofia/)
     await expect(voce('forza')).toHaveText('3')
     await expect(voce('ipertrofia')).toHaveText('2')
     await pagina.screenshot({ path: join(FOTO, '43-dose-seduta.png'), fullPage: true })
-    await riga(pagina, 'Hip thrust').getByRole('button', { name: 'Ripristina' }).click()
+    await riga(pagina, 'Hip thrust').locator('.barra-dose').click()
+    await pagina.locator('.menu-dose').getByRole('button', { name: /^Automatico/ }).click()
     await expect(voce('forza')).toHaveText('5 · −1')
 
     // ---- il dettaglio si apre sopra la scheda

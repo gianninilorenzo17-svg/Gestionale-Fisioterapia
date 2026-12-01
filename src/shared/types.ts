@@ -524,8 +524,6 @@ export interface SedutaRiepilogo {
   // le tecniche fatte, gia' in fila: "Tecar · Terapia manuale"
   tecniche_nomi: string | null
   num_esercizi: number
-  // "80 contatti · 6 serie di forza": il carico della seduta, solo a video
-  carico: string | null
   // "Vertical braking": le progressioni usate, solo a video
   progressioni_usate: string | null
 }

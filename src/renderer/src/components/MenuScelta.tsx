@@ -34,7 +34,8 @@ export default function MenuScelta<T extends string | number>({
   segnaposto,
   placeholderSceglibile = true,
   disabled,
-  title
+  title,
+  elencoLargo
 }: {
   valore: T | ''
   // Testo del bottone quando non e' ancora scelto niente, es. "— scegli —"
@@ -55,6 +56,8 @@ export default function MenuScelta<T extends string | number>({
   placeholderSceglibile?: boolean
   disabled?: boolean
   title?: string
+  // L'elenco si allarga quanto la voce piu' lunga, anche oltre il bottone.
+  elencoLargo?: boolean
 }): React.JSX.Element {
   const [aperto, setAperto] = useState(false)
   const [ricerca, setRicerca] = useState('')
@@ -87,6 +90,14 @@ export default function MenuScelta<T extends string | number>({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aperto])
+
+  // vicino al bordo destro l'elenco largo rientra nella finestra
+  useLayoutEffect(() => {
+    const popup = popupRif.current
+    if (!elencoLargo || !popup || !posizione) return
+    const massimo = window.innerWidth - popup.offsetWidth - 8
+    popup.style.left = `${Math.max(8, Math.min(posizione.left, massimo))}px`
+  })
 
   // Il cursore parte gia' nella ricerca: e' quasi sempre per quello che si
   // apre il menu quando c'e' da cercare, non per scorrere a mano.
@@ -156,7 +167,9 @@ export default function MenuScelta<T extends string | number>({
               top: posizione.top,
               bottom: posizione.bottom,
               left: posizione.left,
-              width: posizione.width
+              ...(elencoLargo
+                ? { minWidth: posizione.width, width: 'max-content', maxWidth: 360 }
+                : { width: posizione.width })
             }}
           >
             {cercabile && (

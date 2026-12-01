@@ -40,7 +40,8 @@ export default function Tendina({
   className,
   title,
   disabled,
-  id
+  id,
+  elencoLargo
 }: {
   value: string | number | null | undefined
   onChange: (e: { target: { value: string } }) => void
@@ -49,6 +50,7 @@ export default function Tendina({
   title?: string
   disabled?: boolean
   id?: string
+  elencoLargo?: boolean
 }): React.JSX.Element {
   const tutte: OpzioneMenu<string>[] = []
   leggiOpzioni(children, tutte)
@@ -66,6 +68,7 @@ export default function Tendina({
         onScegli={(v) => onChange({ target: { value: v } })}
         disabled={disabled}
         title={title}
+        elencoLargo={elencoLargo}
       />
     </span>
   )

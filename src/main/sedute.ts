@@ -11,15 +11,13 @@
 import { getDb } from './db'
 import { dataIt, eliminaConCestino } from './cestino'
 import { validaData, validaOra, validaScala010 } from './validazione'
-import { OBIETTIVO_SEZIONE, perSeduta, righeConto } from './dose'
+import { OBIETTIVO_SEZIONE } from './dose'
 import { elencoSezioni } from './percorso'
 import { faseDellaCopia, sezioniNellaFase } from '../shared/copia-seduta'
 import {
-  contaRighe,
   contaValida,
   obiettivoValido,
   tipoEsercizioValido,
-  totaleVoce,
   type Conta,
   type ObiettivoSezione,
   type TipoEsercizio
@@ -114,25 +112,6 @@ export function validaSeduta(input: SedutaInput): void {
 export function elencoSedute(pazienteId: number): SedutaRiepilogo[] {
   const db = getDb()
 
-  // Il carico di ogni seduta, con lo stesso conto della dose. Solo a video.
-  const righePerSeduta = perSeduta(righeConto('s.paziente_id = ?', [pazienteId]))
-  const caricoDi = (id: number): string | null => {
-    const conto = contaRighe(righePerSeduta.get(id) ?? [])
-    const di = (n: number, testo: string): string => (n > 0 ? `${n} ${testo}` : '')
-    return (
-      [
-        di(totaleVoce(conto, 'plio_est') + totaleVoce(conto, 'plio_int'), 'contatti'),
-        di(totaleVoce(conto, 'potenza'), 'serie di potenza'),
-        di(totaleVoce(conto, 'forza'), 'serie di forza'),
-        di(totaleVoce(conto, 'ipertrofia'), 'serie di ipertrofia'),
-        di(totaleVoce(conto, 'eccentrica'), 'rip. eccentriche'),
-        di(totaleVoce(conto, 'isometria'), 'sec di isometria')
-      ]
-        .filter(Boolean)
-        .join(' · ') || null
-    )
-  }
-
   // Le progressioni usate: una seduta che ha come esercizio uno step di una
   // progressione la usa. Si scrive solo il nome: il numero dello step non va mostrato.
   const step = db
@@ -170,7 +149,6 @@ export function elencoSedute(pazienteId: number): SedutaRiepilogo[] {
     .all(pazienteId) as SedutaRiepilogo[]
   return elenco.map((s) => ({
     ...s,
-    carico: caricoDi(s.id),
     progressioni_usate: progressioniPerSeduta.get(s.id)?.join(', ') ?? null
   }))
 }

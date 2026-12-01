@@ -123,7 +123,8 @@ export async function leggiDatiQuadro(
         (dettaglio?.sezioni ?? []).flatMap((s) =>
           s.esercizi.map((e) => ({ tipo: e.tipo ?? null, conta: e.conta, obiettivo: s.obiettivo ?? null, serie: e.serie }))
         )
-      ),
+        // come in «Lavoro di oggi»: in alto la voce che pesa meno
+      ).sort((a, b) => a.percento - b.percento),
       programmate: sedute
         .filter((s) => s.data > oggi)
         .sort((a, b) => a.data.localeCompare(b.data) || (a.ora ?? '').localeCompare(b.ora ?? '')),

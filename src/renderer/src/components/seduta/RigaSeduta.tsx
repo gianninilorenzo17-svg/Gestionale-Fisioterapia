@@ -10,7 +10,7 @@ import {
   type ObiettivoSezione,
   type TipoEsercizio
 } from '../../../../shared/dose'
-import { coloreDose, MenuDose, nomeObiettivo } from '../dose/comune'
+import { coloreDose, MenuDose } from '../dose/comune'
 import type { PropsContenitore, PropsPresa } from '../../riordino'
 import { testoMassimale } from '../../../../shared/massimali'
 import { errMsg, formatData } from '../../lib'
@@ -100,7 +100,7 @@ function RigaSeduta({
             ...(alVolo
               ? [{ valore: '', etichetta: 'Non conta' }]
               : [
-                  { valore: '', etichetta: `Come nella sezione (${nomeVoce(normale)})` },
+                  { valore: '', etichetta: `Automatico (${nomeVoce(normale)})` },
                   { valore: 'non_conta', etichetta: 'Non conta', separa: true }
                 ]),
             ...VOCI.map((v, i) => ({ valore: v.voce, etichetta: v.nome, separa: i === 0 }))
@@ -184,6 +184,7 @@ function RigaSeduta({
           <Tendina
             className={`select-variante${r.variante ? ' con-variante' : ''}`}
             title={`Variante di ${r.nome}`}
+            elencoLargo
             value={r.variante ?? ''}
             onChange={cambia('variante')}
           >
@@ -260,20 +261,6 @@ function RigaSeduta({
         <X size={16} />
       </button>
       </div>
-      {/* L'eccezione si legge sotto la riga; il caso normale non si scrive mai. */}
-      {conBarra && !alVolo && r.conta && (
-        <div className="ultima-volta eccezione-dose">
-          <span>
-            Qui conta come <b>{r.conta === 'non_conta' ? 'niente' : infoVoce(r.conta).nome.toLowerCase()}</b>
-          </span>
-          <span className="ultima-quando">
-            (nella sezione: {normale === 'senza' ? nomeObiettivo(null).toLowerCase() : nomeVoce(normale).toLowerCase()})
-          </span>
-          <button className="btn-piccolo" onClick={() => invia({ tipo: 'conta', sez, riga: indice, conta: null })}>
-            Ripristina
-          </button>
-        </div>
-      )}
       {/* Cosa aveva fatto l'ultima volta con questo esercizio. Sta sotto ai
           numeri di oggi, dove serve: la progressione si decide guardando il
           dato, non a memoria. Il pulsante li rimette in riga tutti insieme,

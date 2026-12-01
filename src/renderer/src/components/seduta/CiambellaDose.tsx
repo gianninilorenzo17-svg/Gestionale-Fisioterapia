@@ -17,7 +17,8 @@ export default function CiambellaDose({
   categorie: Categoria[]
 }): React.JSX.Element {
   const [sopra, setSopra] = useState<Voce | null>(null)
-  const quote = quoteLavoro(righe)
+  // dalla voce che pesa meno (in alto) a quella che pesa di piu'
+  const quote = [...quoteLavoro(righe)].sort((a, b) => a.percento - b.percento)
 
   const muscoli = (voce: Voce): { id: number | null; nome: string; percento: number }[] => {
     const serie = new Map<number | null, number>()

@@ -88,7 +88,7 @@ export const dose: ArgomentoGuida = {
             'Cliccando la riga si apre il dettaglio sopra la scheda: **Seduta** (fatto, dose, cosa manca e com’è divisa) oppure **Settimana**.'
           ]
         },
-        'A sinistra di ogni esercizio c’è una **barretta colorata**: dice in quale voce finisce. Cliccandola scegli un’eccezione per quella riga (per esempio contare uno squat come ipertrofia); la barretta prende il colore della voce scelta e sotto compare **Ripristina**.'
+        'A sinistra di ogni esercizio c’è una **barretta colorata**: dice in quale voce finisce. Cliccandola scegli un’eccezione per quella riga (per esempio contare uno squat come ipertrofia); la barretta prende il colore della voce scelta. Per tornare indietro scegli **Automatico** nello stesso menu.'
       ]
     },
     {

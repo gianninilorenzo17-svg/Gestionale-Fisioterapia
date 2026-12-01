@@ -354,10 +354,6 @@ test('La seduta fotografa tipo, eccezione e obiettivo; la settimana conta le alt
     ['plio_est', null],
     ['rinforzo', 'ipertrofia']
   ])
-  assert.equal(
-    elencoSedute(pz).find((s) => s.id === lun)?.carico,
-    '60 contatti · 3 serie di forza · 2 serie di ipertrofia'
-  )
   const [copia] = programmaSeduta(lun, ['2026-11-13'])
   const copiata = leggiSeduta(copia).sezioni[0]
   assert.equal(copiata.obiettivo, 'forza')

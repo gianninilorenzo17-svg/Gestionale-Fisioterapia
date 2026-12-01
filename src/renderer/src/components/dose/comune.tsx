@@ -1,6 +1,6 @@
 // Le pillole e i menu della dose, uguali dappertutto (libreria, fasi, seduta):
 // il colore dice la voce, e si definisce in stili/16-dose.css (.voce-…).
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
 import {
   infoVoce,
@@ -59,8 +59,19 @@ export function MenuDose({
   children: React.ReactNode
 }): React.JSX.Element {
   const [aperto, setAperto] = useState(false)
+  const rif = useRef<HTMLSpanElement>(null)
+  // Il velo "menu-chiudi" non basta: dentro a un riquadro con una trasformazione
+  // copre solo quello, non la finestra. Il clic fuori si ascolta sul documento.
+  useEffect(() => {
+    if (!aperto) return
+    const fuori = (e: MouseEvent): void => {
+      if (!rif.current?.contains(e.target as Node)) setAperto(false)
+    }
+    document.addEventListener('mousedown', fuori, true)
+    return () => document.removeEventListener('mousedown', fuori, true)
+  }, [aperto])
   return (
-    <span className="menu-wrapper menu-dose-wrapper" onClick={(e) => e.stopPropagation()}>
+    <span ref={rif} className="menu-wrapper menu-dose-wrapper" onClick={(e) => e.stopPropagation()}>
       <button
         type="button"
         className={className}

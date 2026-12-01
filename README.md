@@ -64,6 +64,15 @@ supera con *Ulteriori informazioni → Esegui comunque*.
 Le versioni vere dell'app sono quelle di `package.json` e dei tag `vX.Y.Z`: le sezioni «giro di
 feedback» qui sopra sono precedenti e usavano una numerazione propria.
 
+### v0.5.33
+
+- Seduta: tolta la riga «Qui conta come…» sotto gli esercizi; si cambia e si torna al normale dalla barretta colorata (voce «Automatico»)
+- I menu della dose si chiudono cliccando fuori
+- «Lavoro di oggi» e «Ultima seduta»: voci in ordine crescente verso il basso
+- Diario sedute: restano le progressioni usate, senza contatti, serie e ripetizioni
+- Quadro: il pallino della fase in corso è pieno, senza spunta
+- L'elenco delle varianti si allarga quanto il nome più lungo
+
 ### v0.5.32
 
 - Per gli esercizi solo per quella seduta, la casella della dose è più larga: «Non conta» ed «Eccentrica» si leggono su una riga

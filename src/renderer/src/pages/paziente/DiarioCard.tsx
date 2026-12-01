@@ -119,7 +119,6 @@ export function DiarioCard({
     const nota = s.note?.trim().replace(/\s+/g, ' ') ?? ''
     const riassunto = [
       s.progressioni_usate ?? '',
-      s.carico ?? '',
       s.sforzo != null ? `sforzo ${s.sforzo}/10` : '',
       s.riferito_andamento ? `riferito: ${s.riferito_andamento}` : ''
     ]
