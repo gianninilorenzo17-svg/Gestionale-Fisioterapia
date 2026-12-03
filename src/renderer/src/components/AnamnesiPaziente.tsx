@@ -5,7 +5,7 @@ import { toastErrore } from './Toast'
 import { errMsg } from '../lib'
 import IconaObiettivi from './IconaObiettivi'
 import AnamnesiProssima from './AnamnesiProssima'
-import AnamnesiRemota from './AnamnesiRemota'
+import AnamnesiRemota, { SI_NO as SI_NO_REMOTA } from './AnamnesiRemota'
 import ObiettiviTerapeutici from './ObiettiviTerapeutici'
 
 function RigaRiassunto({
@@ -58,10 +58,13 @@ export default function AnamnesiPaziente({
   // Una riga di sintesi per ciascuna scheda: si legge senza aprirla.
   const caricaRiassunti = useCallback(async (): Promise<void> => {
     try {
-      const [p, r, o] = await Promise.all([
+      const [p, r, o, farmaci, referti, aspettative] = await Promise.all([
         window.api.anamnesi.get(paziente.id),
         window.api.anamnesi.remota(paziente.id),
-        window.api.obiettiviTerapeutici.list(paziente.id)
+        window.api.obiettiviTerapeutici.list(paziente.id),
+        window.api.farmaci.paziente(paziente.id),
+        window.api.bioimmagini.list(paziente.id),
+        window.api.obiettiviTerapeutici.aspettative(paziente.id)
       ])
       const parti = (voci: [string, string | null | undefined][]): string =>
         voci
@@ -70,13 +73,28 @@ export default function AnamnesiPaziente({
           .join(' · ')
       setRiassunti({
         prossima: p?.motivo_consulto?.trim() ?? '',
+        // Basta una cosa compilata qualunque perche' la riga compaia.
         remota: parti([
           ['Patologie', r?.patologie],
+          ['Farmaci', farmaci.map((f) => f.testo).join(', ')],
           ['Traumi', r?.traumi],
           ['Interventi', r?.interventi],
-          ['Riabilitazioni', r?.riabilitazioni]
-        ]),
-        obiettivi: o.map((x) => x.testo).join(' · ')
+          ['Riabilitazioni', r?.riabilitazioni],
+          [
+            'Segnalati',
+            SI_NO_REMOTA.filter((d) => r?.[d.chiave] === 1)
+              .map((d) => d.etichetta)
+              .join(', ')
+          ],
+          ['Bioimmagini', r?.bioimmagini_note],
+          ['Referti', referti.map((x) => x.nome).join(', ')]
+        ]) ||
+          // solo risposte «No»: l'anamnesi e' comunque stata fatta
+          (SI_NO_REMOTA.some((d) => r?.[d.chiave] === 0) ? 'Nessuna segnalazione' : ''),
+        obiettivi: [
+          ...o.map((x) => x.testo),
+          ...(aspettative?.trim() ? [`Aspettative: ${aspettative.trim()}`] : [])
+        ].join(' · ')
       })
     } catch (e) {
       toastErrore(errMsg(e))

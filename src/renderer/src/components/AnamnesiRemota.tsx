@@ -16,7 +16,7 @@ const ATTESA_SALVATAGGIO = 1500
 
 // Le nove domande di sicurezza del foglio: nome a sinistra, si'/no a destra,
 // su piu' colonne perche' occupino poco.
-const SI_NO: { chiave: keyof Dati; etichetta: string }[] = [
+export const SI_NO: { chiave: keyof Dati; etichetta: string }[] = [
   { chiave: 'peso', etichetta: 'Variazioni di peso' },
   { chiave: 'febbre', etichetta: 'Febbre' },
   { chiave: 'sudorazione', etichetta: 'Sudorazione' },
