@@ -1,5 +1,6 @@
 import type { ApiDaCanali } from './canali'
 import type { Tema } from './temi'
+import type { ColoreSezione } from './colore-sezione'
 import type { Conta, Gambe, ObiettivoSezione, TipoEsercizio } from './dose'
 
 export interface Patologia {
@@ -1103,7 +1104,7 @@ export interface SchedaPaziente {
   data: string
   fase_nome: string | null
   note: string | null
-  sezioni: { nome: string; esercizi: EsercizioScheda[] }[]
+  sezioni: { nome: string; colore: ColoreSezione; esercizi: EsercizioScheda[] }[]
   // Come si scrive la dose (scelto in Impostazioni > Aspetto).
   stile?: 'bolle' | 'caselle'
 }

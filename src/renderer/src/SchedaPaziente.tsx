@@ -4,7 +4,6 @@ import type { SchedaPaziente as Dati } from '../../shared/types'
 import { errMsg, formatData } from './lib'
 import { intensitaTesto, recuperoTesto } from '../../shared/dosaggio'
 import { caselleDose, fraseDose, gambeTesto } from '../../shared/scheda-riga'
-import { coloreSezione } from '../../shared/colore-sezione'
 import BarraFinestra from './components/BarraFinestra'
 
 // Quello che vede il paziente mentre si allena: solo il suo programma. Ne
@@ -75,7 +74,7 @@ export default function SchedaPaziente({ sedutaId }: { sedutaId: number }): Reac
         <p className="hint">Questa seduta non ha ancora esercizi.</p>
       ) : (
         dati.sezioni.map((sez, i) => (
-          <section key={i} className={`sezione-programma colore-${coloreSezione(sez.nome, i)}`}>
+          <section key={i} className={`sezione-programma colore-${sez.colore}`}>
             <h2>{sez.nome}</h2>
             {/* Una carta per esercizio, tutta su una riga: il nome con le gambe (mono/
                 bipodalico) e la variante accanto, la dose come frase, e carico e

@@ -4,6 +4,9 @@
 // eseguire davvero queste query invece di limitarsi a compilarle: un nome di
 // colonna sbagliato qui si vedrebbe solo al primo clic del fisioterapista.
 import { getDb } from './db'
+import { OBIETTIVO_SEZIONE } from './dose'
+import type { ObiettivoSezione } from '../shared/dose'
+import { coloreSezione, type ColoreSezione } from '../shared/colore-sezione'
 import { stileScheda, type StileScheda } from '../shared/stile-scheda'
 
 export interface EsercizioScheda {
@@ -29,7 +32,7 @@ export interface SchedaPaziente {
   data: string
   fase_nome: string | null
   note: string | null
-  sezioni: { nome: string; esercizi: EsercizioScheda[] }[]
+  sezioni: { nome: string; colore: ColoreSezione; esercizi: EsercizioScheda[] }[]
   // Come si scrive la dose nella scheda senza immagini (Impostazioni > Aspetto).
   stile?: StileScheda
 }
@@ -52,8 +55,11 @@ export function datiScheda(sedutaId: number): SchedaPaziente {
   if (!s) throw new Error('Seduta non trovata.')
 
   const sezioniRows = db
-    .prepare('SELECT id, nome FROM seduta_sezioni WHERE seduta_id = ? ORDER BY ordine, id')
-    .all(sedutaId) as { id: number; nome: string }[]
+    .prepare(
+      `SELECT ss.id, ss.nome, ${OBIETTIVO_SEZIONE} AS obiettivo
+       FROM seduta_sezioni ss WHERE ss.seduta_id = ? ORDER BY ss.ordine, ss.id`
+    )
+    .all(sedutaId) as { id: number; nome: string; obiettivo: ObiettivoSezione | null }[]
 
   const esercizi = db
     .prepare(
@@ -77,12 +83,14 @@ export function datiScheda(sedutaId: number): SchedaPaziente {
   const sezioni = sezioniRows
     .map((sez) => ({
       nome: sez.nome,
+      // solo il colore: l'obiettivo serve a programmare e nella scheda non va
+      colore: coloreSezione(sez.nome, sez.obiettivo),
       esercizi: esercizi.filter((e) => e.seduta_sezione_id === sez.id).map(spoglia)
     }))
     .filter((sez) => sez.esercizi.length > 0)
   // sedute vecchie: esercizi senza sezione
   const orfani = esercizi.filter((e) => e.seduta_sezione_id == null).map(spoglia)
-  if (orfani.length > 0) sezioni.push({ nome: 'Esercizi', esercizi: orfani })
+  if (orfani.length > 0) sezioni.push({ nome: 'Esercizi', colore: 'grigio', esercizi: orfani })
 
   return {
     paziente: `${s.nome} ${s.cognome}`,

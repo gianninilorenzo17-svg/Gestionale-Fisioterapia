@@ -64,6 +64,10 @@ supera con *Ulteriori informazioni → Esegui comunque*.
 Le versioni vere dell'app sono quelle di `package.json` e dei tag `vX.Y.Z`: le sezioni «giro di
 feedback» qui sopra sono precedenti e usavano una numerazione propria.
 
+### v0.5.37
+
+- Scheda del paziente (a schermo e PDF): ogni sezione ha il colore della sua categoria (forza verde, ipertrofia viola, potenza arancione, eccentrica rosso mattone, isometria marrone, pliometria blu); riscaldamento e le altre che non contano sono grigie
+
 ### v0.5.36
 
 - Anamnesi: la riga della remota compare qualunque cosa si compili (anche farmaci, risposte Sì/No, bioimmagini e referti); quella degli obiettivi anche con le sole aspettative

@@ -385,8 +385,8 @@
   border: 1px solid var(--border-forte);
 }
 
-/* Ogni sezione e' un riquadro del suo colore (riscaldamento ambra, pliometria
-   blu, forza verde...) con dentro una carta bianca per esercizio. Il colore
+/* Ogni sezione e' un riquadro del colore della sua categoria (forza verde,
+   pliometria blu, riscaldamento grigio...) con dentro una carta bianca per esercizio. Il colore
    orienta da lontano; le tinte sono mescolate con il fondo del tema, cosi' la
    scheda resta leggibile in tutti i temi. */
 .sezione-programma {
@@ -398,10 +398,13 @@
   container-type: inline-size;
 }
 
-.sezione-programma.colore-ambra { --c: #b7791f; }
-.sezione-programma.colore-blu { --c: #2f6690; }
-.sezione-programma.colore-verde { --c: var(--accent); }
-.sezione-programma.colore-viola { --c: #7a5a9a; }
+.sezione-programma.colore-forza { --c: #55806a; }
+.sezione-programma.colore-ipertrofia { --c: #8e5aa0; }
+.sezione-programma.colore-potenza { --c: #d08a2e; }
+.sezione-programma.colore-eccentrica { --c: #b3565f; }
+.sezione-programma.colore-isometria { --c: #a8693f; }
+.sezione-programma.colore-pliometria { --c: #3f72ab; }
+.sezione-programma.colore-grigio { --c: #7d786e; }
 
 .scheda-paziente h2 {
   display: flex;

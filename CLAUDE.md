@@ -78,6 +78,8 @@ Specifica originale e feedback dell'utente sono nei file `prompt-*.md` alla radi
   (`stili/16-dose.css`, `.voce-…`), **senza confronti con la dose**; resta l'avviso se il dolore sale tre settimane
   con il carico. La tabella `fase_dose` e `categorie.conta_come` non si usano più (restano per il cestino e per la
   migrazione). Prove: `dose`, `dose-aggiornamento`, `carico-settimane`, `e2e/dose.spec.ts`, `e2e/carico.spec.ts`.
+- Il colore delle sezioni nella scheda del paziente (finestra e PDF) e' quello dell'obiettivo
+  (`shared/colore-sezione.ts`, grigio dove non conta): ai documenti arriva solo il colore, niente della dose.
 - Lo **sport** di un esercizio (`esercizi.sport`, migrazione 81, piu' sport separati da virgola) serve solo a
   ritrovarlo: non entra in nessun documento. La regola di ricerca e' una sola, `corrispondePerSport` in
   `shared/varianti.ts` (anche «pallavolo salto»: le altre parole si cercano in nome e categoria), usata in seduta

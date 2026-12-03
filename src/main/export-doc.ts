@@ -1,6 +1,7 @@
 // Generazione documenti (HTML per il PDF, docx per Word) da dati già letti.
 // Nessuna dipendenza da Electron: testabile con Node (vedi test/export-seduta.test.ts).
 import { coloriTema } from '../shared/temi'
+import type { ObiettivoSezione } from '../shared/dose'
 import { coloreSezione } from '../shared/colore-sezione'
 import { caselleDose, fraseDose, gambeTesto } from '../shared/scheda-riga'
 import { stileScheda, type StileScheda } from '../shared/stile-scheda'
@@ -39,6 +40,7 @@ export interface DatiSedutaExport {
   note: string | null
   sezioni: {
     nome: string | null // null = esercizi senza sezione (sedute v1)
+    obiettivo?: ObiettivoSezione | null // decide il colore del riquadro
     esercizi: {
       nome: string
       // null per un esercizio "al volo" (scritto solo per quella seduta):
@@ -252,8 +254,8 @@ export function generaHtml(
       <h2>Seduta del ${formatData(s.data)}</h2>
       ${s.sezioni
         .map(
-          (sez, k) => `
-      <div class="sezione-scheda colore-${coloreSezione(sez.nome ?? '', k)}">
+          (sez) => `
+      <div class="sezione-scheda colore-${coloreSezione(sez.nome ?? '', sez.obiettivo)}">
       ${sez.nome ? `<h3><span class="fascetta">${esc(sez.nome)}</span></h3>` : ''}
       ${illustrata ? schede(sez.esercizi) : carte(sez.esercizi)}
       </div>`
@@ -298,15 +300,19 @@ export function generaHtml(
   .gruppo-esercizi { margin: 0 0 8px; page-break-inside: avoid; }
   .gruppo-esercizi .cat { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
                           color: ${accento}; margin-bottom: 2px; }
-  /* Ogni sezione e' un riquadro del suo colore (riscaldamento ambra, pliometria
-     blu, forza verde...) con dentro una carta bianca per esercizio: la stessa
+  /* Ogni sezione e' un riquadro del colore della sua categoria (forza verde,
+     pliometria blu, riscaldamento grigio...) con dentro una carta bianca per esercizio: la stessa
      scheda che il paziente vede a schermo. */
   .sezione-scheda { container-type: inline-size; --c: ${accento}; margin: 0 0 12px; padding: 9px 10px 2px; border-radius: 10px;
                     background: color-mix(in srgb, var(--c) 12%, #fff);
                     -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .sezione-scheda.colore-ambra { --c: #b7791f; }
-  .sezione-scheda.colore-blu { --c: #2f6690; }
-  .sezione-scheda.colore-viola { --c: #7a5a9a; }
+  .sezione-scheda.colore-forza { --c: #55806a; }
+  .sezione-scheda.colore-ipertrofia { --c: #8e5aa0; }
+  .sezione-scheda.colore-potenza { --c: #d08a2e; }
+  .sezione-scheda.colore-eccentrica { --c: #b3565f; }
+  .sezione-scheda.colore-isometria { --c: #a8693f; }
+  .sezione-scheda.colore-pliometria { --c: #3f72ab; }
+  .sezione-scheda.colore-grigio { --c: #7d786e; }
   .sezione-scheda h3 { margin: 0 0 7px; font-size: 11px; text-transform: uppercase;
                        letter-spacing: 0.06em; color: var(--c); }
   .sezione-scheda h3 .fascetta { background: none; padding: 0; border-radius: 0;

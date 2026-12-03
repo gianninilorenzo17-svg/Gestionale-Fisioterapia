@@ -1,4 +1,6 @@
 // Export sedute in PDF (via finestra nascosta + printToPDF) e Word (docx).
+import { OBIETTIVO_SEZIONE } from './dose'
+import type { ObiettivoSezione } from '../shared/dose'
 import { BrowserWindow, dialog } from 'electron'
 import icona from '../../resources/icon.png?asset'
 import { writeFile } from 'fs/promises'
@@ -79,8 +81,11 @@ function leggiSeduta(id: number, illustrata = false): DatiSedutaExport & { pazie
     { paziente_id: number; data: string; note: string | null; fase_nome: string | null } | undefined
   if (!s) throw new Error('Seduta non trovata.')
   const sezioniRows = db
-    .prepare('SELECT id, nome FROM seduta_sezioni WHERE seduta_id = ? ORDER BY ordine, id')
-    .all(id) as { id: number; nome: string }[]
+    .prepare(
+      `SELECT ss.id, ss.nome, ${OBIETTIVO_SEZIONE} AS obiettivo
+       FROM seduta_sezioni ss WHERE ss.seduta_id = ? ORDER BY ss.ordine, ss.id`
+    )
+    .all(id) as { id: number; nome: string; obiettivo: ObiettivoSezione | null }[]
   type RigaEsercizio = DatiSedutaExport['sezioni'][number]['esercizi'][number] & {
     seduta_sezione_id: number | null
   }
@@ -108,11 +113,12 @@ function leggiSeduta(id: number, illustrata = false): DatiSedutaExport & { pazie
   const sezioni = sezioniRows
     .map((sez) => ({
       nome: sez.nome as string | null,
+      obiettivo: sez.obiettivo as ObiettivoSezione | null,
       esercizi: esercizi.filter((e) => e.seduta_sezione_id === sez.id).map(spoglia)
     }))
     .filter((sez) => sez.esercizi.length > 0)
   const orfani = esercizi.filter((e) => e.seduta_sezione_id == null).map(spoglia)
-  if (orfani.length > 0) sezioni.push({ nome: null, esercizi: orfani })
+  if (orfani.length > 0) sezioni.push({ nome: null, obiettivo: null, esercizi: orfani })
   return { ...s, sezioni }
 }
 
