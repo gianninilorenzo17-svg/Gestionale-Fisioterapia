@@ -64,6 +64,10 @@ supera con *Ulteriori informazioni → Esegui comunque*.
 Le versioni vere dell'app sono quelle di `package.json` e dei tag `vX.Y.Z`: le sezioni «giro di
 feedback» qui sopra sono precedenti e usavano una numerazione propria.
 
+### v0.5.35
+
+- Come va oggi: il titolo non va a capo e la nota della volta prima si legge per intero
+
 ### v0.5.34
 
 - Libreria, patologie e fasi: cambiando linguetta o entrando, le schermate compaiono già piene
