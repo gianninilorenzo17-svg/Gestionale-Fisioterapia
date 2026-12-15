@@ -705,7 +705,7 @@
 
 /* Come va oggi: andamento, nota e trattamenti su una riga sola */
 .come-va .come-va-riga { margin-top: 6px; gap: 6px 8px; }
-.come-va .come-va-riga textarea { flex: 1 1 190px; height: 34px; min-height: 34px; padding: 6px 10px; }
+.come-va .come-va-riga textarea { flex: 1 1 190px; field-sizing: content; height: auto; min-height: 34px; max-height: 200px; padding: 6px 10px; line-height: 20px; box-sizing: border-box; overflow-y: auto; }
 .come-va .striscia-titolo { margin-bottom: 6px; }
 .come-va { padding: 10px 14px; }
 
