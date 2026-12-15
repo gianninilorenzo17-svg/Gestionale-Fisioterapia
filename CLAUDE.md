@@ -92,7 +92,7 @@ Specifica originale e feedback dell'utente sono nei file `prompt-*.md` alla radi
   ritrovarlo: non entra in nessun documento. La regola di ricerca e' una sola, `corrispondePerSport` in
   `shared/varianti.ts` (anche «pallavolo salto»: le altre parole si cercano in nome e categoria), usata in seduta
   (`daProporre`: i risultati per sport non hanno il limite di dodici), in Libreria e nelle progressioni.
-- **Nomi lunghi**: nella riga della seduta il nome si legge intero (fino a due righe, poi i puntini) e sotto, SEMPRE sulla stessa riga (`.testata-opzioni` in `RigaSeduta`), stanno «Mono/Bipodalico» e la variante (la variante si accorcia, mai a capo); la seduta e' compatta: riquadri bassi, «Come va oggi» su una riga, «Esercizi» e dose sulla stessa riga (disegno `prova-seduta-v1.html`, B + nomi interi);
+- **Nomi lunghi**: nella riga della seduta il nome si legge intero (fino a due righe, poi i puntini) con «Mono/Bipodalico» davanti al nome e, sotto, sulla stessa riga (`.testata-opzioni` in `RigaSeduta`), solo la variante (si accorcia, mai a capo); il cestino sta sempre di lato a destra, la riga non va a capo; la seduta e' compatta: riquadri bassi, «Come va oggi» su una riga, «Esercizi» e dose sulla stessa riga (disegno `prova-seduta-v1.html`, B + nomi interi);
   nelle schede del paziente (finestra e PDF, con e senza immagini) va a capo fino a due righe.
 - **Monopodalico**: l'esercizio in libreria ha `gambe` (`due` / `scelta` / `una`). Su quelli «a
   scelta» la riga della seduta ha un bottoncino che mostra la modalità in corso («Bipodalico» / «Monopodalico»; il clic passa all'altra); «Monopodalico» si salva sulla riga

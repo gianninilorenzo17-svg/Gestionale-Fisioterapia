@@ -740,3 +740,10 @@
 .testata-opzioni > .select-variante.select-conta { flex: none; width: 140px; }
 .testata-opzioni .select-variante .menu-scelta-bottone { height: 22px; min-height: 0; padding: 0 8px; font-size: 13px; }
 .testata-opzioni .btn-monopodalico { padding: 1px 9px; }
+
+/* Il cestino sempre di lato a destra, mai a capo sotto al nome; mono/bipodalico davanti al nome */
+.riga-esercizio > .riga-principale { flex-wrap: nowrap; }
+.riga-principale > .riga-testata { flex: 1 1 200px; min-width: 130px; }
+.riga-principale > .riga-nota { min-width: 40px; }
+.item-nome-corto { gap: 6px; }
+.item-nome-corto > .btn-monopodalico { flex: none; padding: 1px 9px; }

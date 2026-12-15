@@ -115,6 +115,20 @@ function RigaSeduta({
       <div className="riga-principale">
       <div className="riga-testata">
         <span className="item-nome item-nome-corto">
+          {/* Solo sugli esercizi che in libreria si fanno "a scelta" a una o due
+              gambe (o su una riga gia' segnata): il testo e' la modalita' in
+              corso, "Bipodalico" (grigio) o "Monopodalico" (acceso); il clic passa
+              all'altra. Sulla scheda si scrive solo "monopodalico". */}
+          {(gambe === 'scelta' || mono) && (
+            <button
+              className={`btn-monopodalico${mono ? ' acceso' : ''}`}
+              aria-pressed={mono}
+              title={mono ? 'Monopodalico: clic per passare a bipodalico' : 'Bipodalico: clic per passare a monopodalico'}
+              onClick={() => invia({ tipo: 'monopodalico', sez, riga: indice, valore: !mono })}
+            >
+              {mono ? 'Monopodalico' : 'Bipodalico'}
+            </button>
+          )}
           <span className="item-nome-testo" title={r.nome}>
             {r.nome}
           </span>
@@ -140,9 +154,9 @@ function RigaSeduta({
             </button>
           )}
         </span>
-        {/* Sotto al nome, tutti sulla stessa riga: «in cosa conta», la modalita'
-            e la variante non vanno mai uno sotto l'altro. */}
-        {(alVolo && dose) || gambe === 'scelta' || mono || varianti.length > 0 || r.variante ? (
+        {/* Sotto al nome, sulla stessa riga: «in cosa conta» e la variante. La
+            modalita' (mono/bipodalico) sta davanti al nome. */}
+        {(alVolo && dose) || varianti.length > 0 || r.variante ? (
         <div className="testata-opzioni">
         {alVolo && dose && (
           <Tendina
@@ -165,20 +179,6 @@ function RigaSeduta({
               </option>
             ))}
           </Tendina>
-        )}
-        {/* Solo sugli esercizi che in libreria si fanno "a scelta" a una o due
-            gambe (o su una riga gia' segnata): il testo e' la modalita' in
-            corso, "Bipodalico" (grigio) o "Monopodalico" (acceso); il clic passa
-            all'altra. Sulla scheda si scrive solo "monopodalico". */}
-        {(gambe === 'scelta' || mono) && (
-          <button
-            className={`btn-monopodalico${mono ? ' acceso' : ''}`}
-            aria-pressed={mono}
-            title={mono ? 'Monopodalico: clic per passare a bipodalico' : 'Bipodalico: clic per passare a monopodalico'}
-            onClick={() => invia({ tipo: 'monopodalico', sez, riga: indice, valore: !mono })}
-          >
-            {mono ? 'Monopodalico' : 'Bipodalico'}
-          </button>
         )}
         {/* Il menu compare solo sugli esercizi che hanno delle varianti (o su una
             riga che ne ha gia' una, anche se poi e' stata tolta dalla libreria):

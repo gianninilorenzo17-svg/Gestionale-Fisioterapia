@@ -468,7 +468,7 @@
 
 /* Mono/bipodalico e variante hanno colori loro, diversi fra loro e dal nome. */
 .esercizio-scheda .gambe-es {
-  flex: none;
+  margin-left: 6px;
   font-size: 13px;
   font-weight: 700;
   color: #8a4fa0;

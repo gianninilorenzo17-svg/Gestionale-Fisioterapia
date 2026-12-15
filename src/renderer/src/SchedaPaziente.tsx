@@ -92,13 +92,13 @@ export default function SchedaPaziente({ sedutaId }: { sedutaId: number }): Reac
                     <div className="titolo-es">
                       <span className="nome" title={e.nome}>
                         {e.nome}
+                        {gambe && (
+                          <span className="gambe-es" title={gambe.pieno}>
+                            <span className="pieno">{gambe.pieno}</span>
+                            <span className="ab">{gambe.corto}</span>
+                          </span>
+                        )}
                       </span>
-                      {gambe && (
-                        <span className="gambe-es" title={gambe.pieno}>
-                          <span className="pieno">{gambe.pieno}</span>
-                          <span className="ab">{gambe.corto}</span>
-                        </span>
-                      )}
                       {e.variante && (
                         <span className="variante-es" title={e.variante}>
                           {e.variante}

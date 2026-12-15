@@ -196,11 +196,11 @@ export function generaHtml(
   const titolo = (e: RigaEs): string => {
     const gambe = gambeTesto(e)
     const v = e.variante?.trim()
-    return `<div class="titolo-es"><span class="nome">${esc(e.nome)}</span>${
+    return `<div class="titolo-es"><span class="nome">${esc(e.nome)}${
       gambe
         ? `<span class="gambe-es"><span class="pieno">${gambe.pieno}</span><span class="ab">${gambe.corto}</span></span>`
         : ''
-    }${v ? `<span class="variante-es">${esc(v)}</span>` : ''}</div>`
+    }</span>${v ? `<span class="variante-es">${esc(v)}</span>` : ''}</div>`
   }
 
   // Una carta per esercizio, come nella finestra e tutta su una riga: il nome con
@@ -321,7 +321,7 @@ export function generaHtml(
                             font-size: 12.5px; line-height: 1.3; display: -webkit-box;
                             -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
                             overflow-wrap: break-word; }
-  .esercizio-scheda .gambe-es { flex: none; font-size: 10.5px; font-weight: 700; color: #8a4fa0;
+  .esercizio-scheda .gambe-es { margin-left: 5px; font-size: 10.5px; font-weight: 700; color: #8a4fa0;
                                 white-space: nowrap; }
   .esercizio-scheda .gambe-es .ab { display: none; }
   .esercizio-scheda .variante-es { flex: none; max-width: 45%; font-size: 10.5px; font-weight: 700;
