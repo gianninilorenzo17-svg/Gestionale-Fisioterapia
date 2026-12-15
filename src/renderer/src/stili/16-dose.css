@@ -87,7 +87,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   text-align: left;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .riga-dose-titolo {
@@ -169,7 +169,7 @@
   border: 1px solid var(--border-forte);
   border-radius: var(--radius);
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .riga-dose-viste {

@@ -994,7 +994,7 @@ textarea.testo-ampio {
 }
 
 .ricerca-estratto {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text-dim);
   overflow-wrap: anywhere;
 }

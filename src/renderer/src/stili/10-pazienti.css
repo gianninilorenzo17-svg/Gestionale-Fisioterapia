@@ -419,7 +419,7 @@
 
 /* Il numero dell'intensita' accanto al segno, solo al passaggio del mouse. */
 .segno-intensita {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
   fill: #b03030;
   paint-order: stroke;

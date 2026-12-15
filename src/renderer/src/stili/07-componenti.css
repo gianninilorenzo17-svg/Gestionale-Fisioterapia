@@ -21,7 +21,7 @@
   color: #f1f5f9;
   border-radius: 12px;
   padding: 12px 16px;
-  font-size: 15.5px;
+  font-size: 16px;
   box-shadow: var(--shadow-lg);
   animation: toast-in 0.25s ease-out;
 }
@@ -42,6 +42,16 @@
 
 .toast.errore svg {
   color: #f87171;
+}
+
+/* Promemoria: ne' andato bene ne' guasto */
+.toast.avviso svg {
+  color: #fbbf24;
+}
+
+.toast > span {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 @keyframes toast-in {
@@ -255,6 +265,7 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .toast-azione:hover {
@@ -287,7 +298,7 @@
 .stato-vuoto p {
   margin: 0;
   max-width: 46ch;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.45;
 }
 

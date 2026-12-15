@@ -223,19 +223,11 @@ export function generaHtml(
   // dose sulla prima riga, sotto la spiegazione, la nota e il video. La dose segue
   // lo stile scelto per la scheda con immagini.
   const schede = (esercizi: RigaEs[]): string => {
-    // Il riquadro della foto si tiene anche dove la foto manca, cosi' le righe
-    // restano allineate. Ma se in tutta la sezione non ce n'e' nessuna, sarebbe
-    // solo una colonna di rettangoli grigi: allora si toglie.
-    const conFoto = esercizi.some((e) => e.immagine)
     const stile = stileScheda('con')
     return esercizi
       .map(
         (e) => `<div class="scheda-es esercizio-scheda con-foto">
-          ${
-            conFoto
-              ? `<div class="foto">${e.immagine ? `<img src="${esc(e.immagine)}" alt="">` : ''}</div>`
-              : ''
-          }
+          ${e.immagine ? `<div class="foto"><img src="${esc(e.immagine)}" alt=""></div>` : ''}
           <div class="corpo-es">
             <div class="riga-es"><div class="testa-es">${titolo(e)}</div>${doseHtml(e, stile)}</div>
             ${e.nota_tecnica ? `<div class="come">${comeScritto(e.nota_tecnica)}</div>` : ''}
@@ -369,13 +361,13 @@ export function generaHtml(
   .note { margin: 10px 0 0; background: #f5f6f8; padding: 8px 10px; border-radius: 4px;
           white-space: pre-wrap; }
   /* Scheda con le immagini: la stessa carta della scheda normale, con la foto a
-     sinistra. Il riquadro e' sempre della stessa misura, cosi' le righe non si
-     sfalsano, ma la foto ci sta dentro intera (ritagliata perdeva pezzi di
-     esercizio). Ogni esercizio e' un blocco che non si spezza fra due pagine. */
+     sinistra. Il riquadro e' sempre della stessa misura e la foto ci sta dentro
+     intera (ritagliata perdeva pezzi di esercizio). Dove la foto manca non resta
+     nessun buco: il testo prende tutta la riga. Ogni esercizio e' un blocco che non si spezza fra due pagine. */
   .esercizio-scheda.con-foto { align-items: flex-start; gap: 12px; }
-  .con-foto .foto { flex: none; width: 110px; height: 110px; background: #fff; border-radius: 6px;
+  .con-foto .foto { flex: none; width: 170px; height: 128px; background: #fff; border-radius: 6px;
                     overflow: hidden; }
-  .con-foto .foto img { width: 110px; height: 110px; object-fit: contain; display: block; }
+  .con-foto .foto img { width: 170px; height: 128px; object-fit: contain; display: block; }
   .con-foto .corpo-es { flex: 1 1 0; min-width: 0; }
   .con-foto .riga-es { display: flex; align-items: center; gap: 10px; }
   /* La spiegazione e la nota si leggono come le ha scritte il fisioterapista:

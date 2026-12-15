@@ -115,10 +115,9 @@ test('La scheda illustrata: foto, come si esegue, link', () => {
   assert.ok(illustrata.includes('<small>recupero</small>'), 'recupero in una bolla')
   assert.ok(illustrata.includes('1 min'), 'il valore del recupero')
   assert.ok(illustrata.includes('href="https://www.youtube.com/watch?v=abc"'))
-  // il riquadro della foto resta anche dove la foto manca: i cartelli della
-  // stessa riga devono restare allineati
-  assert.equal(illustrata.split('<div class="foto">').length - 1, 2)
-  // ma se nella sezione non c'e' nessuna foto, i riquadri vuoti spariscono
+  // il riquadro della foto c'e' solo dove c'e' la foto: niente buchi vuoti
+  assert.equal(illustrata.split('<div class="foto">').length - 1, 1)
+  // e se nella sezione non c'e' nessuna foto, non ce n'e' nemmeno uno
   const senzaFoto = generaHtml(pazExport, [seduteExport[0]], true)
   assert.ok(
     senzaFoto.includes('class="scheda-es esercizio-scheda con-foto"') && !senzaFoto.includes('<div class="foto">')

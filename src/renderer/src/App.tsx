@@ -286,7 +286,7 @@ export default function App(): React.JSX.Element {
         const promemoria = avvisoCopiaFuori(info)
         if (!promemoria || giaAvvisatoOggi()) return
         segnaAvvisatoOggi()
-        toastConAzione(promemoria, vaiAiBackup.etichetta, vaiAiBackup.fn)
+        toastConAzione(promemoria, vaiAiBackup.etichetta, vaiAiBackup.fn, 'avviso')
       })
       .catch(() => undefined)
   }, [sbloccata])
@@ -584,9 +584,18 @@ function ConfigurazionePage({
     setGiro((g) => g + 1)
   }, [tornaAllInizio])
 
+  // Con la finestra stretta la linguetta scelta (o quella cui si arriva da fuori)
+  // deve restare in vista, non nascosta oltre il bordo.
+  const fasciaTab = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    fasciaTab.current
+      ?.querySelector<HTMLElement>('button.active')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [tab])
+
   return (
     <div className="config-wrapper">
-      <div className="config-tabs config-tabs-top">
+      <div ref={fasciaTab} className="config-tabs config-tabs-top">
         {TAB_CONFIG.map((t) => (
           <button
             key={t.key}

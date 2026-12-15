@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AlertCircle, CheckCircle2 } from 'lucide-react'
 
-type Tipo = 'ok' | 'errore'
+type Tipo = 'ok' | 'errore' | 'avviso'
 
 interface ToastMsg {
   id: number
@@ -19,8 +19,13 @@ export function toast(testo: string): void {
   listener?.({ id: prossimoId++, tipo: 'ok', testo })
 }
 
-export function toastConAzione(testo: string, etichetta: string, fn: () => void): void {
-  listener?.({ id: prossimoId++, tipo: 'ok', testo, azione: { etichetta, fn } })
+export function toastConAzione(
+  testo: string,
+  etichetta: string,
+  fn: () => void,
+  tipo: Tipo = 'ok'
+): void {
+  listener?.({ id: prossimoId++, tipo, testo, azione: { etichetta, fn } })
 }
 
 // Chi vuole sapere degli errori mentre fa qualcosa: un salvataggio in corso

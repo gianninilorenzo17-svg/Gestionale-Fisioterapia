@@ -9,6 +9,8 @@ import {
   ImageIcon,
   ImageOff,
   ImagePlus,
+  LayoutGrid,
+  List,
   Pencil,
   Plus,
   Trash2,
@@ -23,6 +25,7 @@ import SezioniLibreria from '../components/SezioniLibreria'
 import DosiLibreria from '../components/DosiLibreria'
 import { PillTipo } from '../components/dose/comune'
 import SceltaConRicerca from '../components/SceltaConRicerca'
+import MiniaturaEsercizio, { dimenticaMiniature } from '../components/MiniaturaEsercizio'
 import ImmagineEsercizio from '../components/ImmagineEsercizio'
 import RitaglioImmagine from '../components/RitaglioImmagine'
 import Modale from '../components/Modale'
@@ -142,6 +145,14 @@ export default function EserciziPage(): React.JSX.Element {
       categorie.filter((c) => c.padre_id != null && !categorie.some((x) => x.id === c.padre_id))
     )
 
+  // Elenco a righe o galleria con le foto: si ricorda la scelta.
+  const [galleria, setGalleria] = useState(() => localStorage.getItem('libreriaGalleria') === '1')
+  const [versioneFoto, setVersioneFoto] = useState(0)
+  const cambiaGalleria = (v: boolean): void => {
+    setGalleria(v)
+    localStorage.setItem('libreriaGalleria', v ? '1' : '0')
+  }
+
   const [form, setForm] = useState<FormState | null>(null)
   const [immagineAperta, setImmagineAperta] = useState<EsercizioConCategoria | null>(null)
   // L'immagine (appena scelta da file, o gia' presente nell'esercizio) in
@@ -214,7 +225,11 @@ export default function EserciziPage(): React.JSX.Element {
         form.id == null
           ? await window.api.esercizi.create(data)
           : (await window.api.esercizi.update(form.id, data), form.id)
-      if (form.immagineCambiata) await window.api.esercizi.setImmagine(id, form.immagine)
+      if (form.immagineCambiata) {
+        await window.api.esercizi.setImmagine(id, form.immagine)
+        dimenticaMiniature()
+        setVersioneFoto((n) => n + 1)
+      }
       setForm(null)
       await load()
     } catch (e) {
@@ -409,6 +424,13 @@ export default function EserciziPage(): React.JSX.Element {
         >
           <Archive size={16} /> Archiviati
         </button>
+        <button
+          className="btn-solo-icona"
+          title={galleria ? 'Torna all’elenco a righe' : 'Mostra la galleria con le foto'}
+          onClick={() => cambiaGalleria(!galleria)}
+        >
+          {galleria ? <List size={18} /> : <LayoutGrid size={18} />}
+        </button>
         <span className="spacer" />
         <button className="primary" onClick={() => setForm({ ...FORM_VUOTO, categoria_id: categoriaNuovo })}>
           <Plus size={16} /> Nuovo esercizio
@@ -417,6 +439,26 @@ export default function EserciziPage(): React.JSX.Element {
 
       {/* Una riga per esercizio: il nome (con cosa ha di particolare), la dose
           in una frase sola e, passando sopra, le azioni. */}
+      {galleria ? (
+        <div className="galleria-esercizi">
+          {ordinati(lista).map((e) => (
+            <button
+              key={e.id}
+              className={`carta-esercizio${e.archiviato ? ' archiviato' : ''}`}
+              onClick={() => void apriModifica(e)}
+              title={e.nome_alternativo ? `${e.nome} (${e.nome_alternativo})` : e.nome}
+            >
+              <MiniaturaEsercizio key={versioneFoto} esercizioId={e.id} nome={e.nome} haImmagine={e.ha_immagine === 1} />
+              <b>{e.nome}</b>
+              <span className="hint">
+                {mostraCategoria ? e.categoria_nome : ''}
+                {e.varianti.length > 0 ? `${mostraCategoria ? ' · ' : ''}${e.varianti.length} var.` : ''}
+              </span>
+            </button>
+          ))}
+          {lista.length === 0 && <p className="empty riga-vuota">Nessun esercizio qui.</p>}
+        </div>
+      ) : (
       <div className={`tabella-esercizi elenco-righe${mostraCategoria ? ' con-categoria' : ''}`}>
         {ordinati(lista).map((e) => {
           const dose = [
@@ -507,6 +549,7 @@ export default function EserciziPage(): React.JSX.Element {
         })}
         {lista.length === 0 && <p className="empty riga-vuota">Nessun esercizio qui.</p>}
       </div>
+      )}
     </>
   )
 

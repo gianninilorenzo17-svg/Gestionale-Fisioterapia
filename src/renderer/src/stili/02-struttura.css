@@ -25,7 +25,7 @@
 /* Sotto al nome una riga del colore del tema, come quella sotto ai titoli dei
    riquadri: divide il nome dalle voci del menu. */
 .sidebar h1 {
-  font-size: 19px;
+  font-size: 18px;
   margin: 0 0 12px;
   padding: 0 8px 14px;
   border-bottom: 2px solid var(--accent);
@@ -58,7 +58,7 @@
   border-radius: 999px;
   background: var(--accent);
   color: #fff;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 18px;
   text-align: center;
@@ -115,7 +115,7 @@
 
 .page-header h2 {
   margin: 0 0 6px;
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 650;
   letter-spacing: -0.01em;
 }
@@ -190,6 +190,9 @@
   overflow-x: auto;
   max-width: 100%;
   margin-bottom: 18px;
+  /* la barra di scorrimento sottile sta sotto le linguette, non sopra */
+  scrollbar-width: thin;
+  padding-bottom: 8px;
 }
 
 .config-tabs-top button {

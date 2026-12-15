@@ -112,7 +112,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 650;
   color: var(--text);
 }
@@ -128,7 +128,7 @@
   align-items: center;
   gap: 8px;
   margin-top: 10px;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 650;
   color: var(--text);
 }
@@ -648,7 +648,7 @@
   border-radius: 999px;
   background: var(--intestazione);
   color: var(--intestazione-testo-forte);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 

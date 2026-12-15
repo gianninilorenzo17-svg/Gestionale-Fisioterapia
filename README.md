@@ -64,6 +64,17 @@ supera con *Ulteriori informazioni → Esegui comunque*.
 Le versioni vere dell'app sono quelle di `package.json` e dei tag `vX.Y.Z`: le sezioni «giro di
 feedback» qui sopra sono precedenti e usavano una numerazione propria.
 
+### v0.5.38
+
+- Foto degli esercizi in una tabella a parte: l'elenco pazienti resta veloce anche con centinaia di foto
+- Questionari e protocolli di screening consigliati per patologia
+- Seduta più compatta: riquadri bassi, «Come va oggi» su una riga, nomi interi con la variante sotto
+- Libreria: vista a galleria con le miniature delle foto
+- Scheda illustrata: foto più grandi e nessun riquadro vuoto dove manca la foto
+- Avvisi: il pulsante non esce dal bordo, il promemoria sulle copie non ha più la spunta verde; le linguette di Configurazione restano in vista
+- Caratteri ridotti da 23 a 9 dimensioni
+- Electron 45
+
 ### v0.5.37
 
 - Scheda del paziente (a schermo e PDF): ogni sezione ha il colore della sua categoria (forza verde, ipertrofia viola, potenza arancione, eccentrica rosso mattone, isometria marrone, pliometria blu); riscaldamento e le altre che non contano sono grigie

@@ -103,5 +103,10 @@
     "versione": "0.5.31",
     "migrazioni": 81,
     "sha256": "7169703eb8d18e52f0ef734e5127c3797246cc01cea891bc27d01b4a99a7cc29"
+  },
+  {
+    "versione": "0.5.38",
+    "migrazioni": 83,
+    "sha256": "e37a6b7893860e4e82a7503dc243494b22e5d65fa1e5434722d636e662109dea"
   }
 ]

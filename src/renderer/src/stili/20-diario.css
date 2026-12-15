@@ -85,7 +85,7 @@
 .d-pill {
   padding: 2px 9px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -117,7 +117,7 @@
   flex: 0 0 auto;
   margin-left: auto;
   padding-left: 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-dim);
   white-space: nowrap;
 }
@@ -160,7 +160,7 @@
   margin-top: 22px;
   padding: 6px 12px;
   border-bottom: 2px solid var(--border-forte);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -191,7 +191,7 @@
   align-items: center;
   gap: 10px;
   padding: 6px 12px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--accent-hover);
 }
 
