@@ -414,9 +414,9 @@ function Step2Fasi({
 
   return (
     <section className="card step-card">
-      {/* I distretti riguardano la patologia, non la fase: stanno sopra, prima
-          che si cominci a parlare di fasi. */}
-      <DistrettiPatologia patologiaId={patologia.id} />
+      {/* Distretti, questionari e screening riguardano la patologia, non la fase:
+          stanno sopra, prima che si cominci a parlare di fasi. */}
+      <ConsigliatiPatologia patologiaId={patologia.id} />
 
       <div className="step-title">
         <span className="step-num">2</span>
@@ -647,48 +647,104 @@ function TestTab({ faseId }: { faseId: number }): React.JSX.Element {
   )
 }
 
-// I distretti abituali di questa patologia: diventano la preselezione quando si
-// apre una valutazione obiettiva del paziente. Non vincolano nulla, si possono
-// sempre cambiare al momento.
-function DistrettiPatologia({ patologiaId }: { patologiaId: number }): React.JSX.Element {
-  const [distretti, setDistretti] = useState<Distretto[]>(() => daPrecarico('distretti', []))
-  const [scelti, setScelti] = useState<number[]>(() =>
-    daPrecarico(`patologiaDistretti:${patologiaId}`, [])
+// Quello che di solito serve con questa patologia: i distretti da valutare, i
+// questionari e i protocolli di screening. Non vincola nulla: sono le scelte che
+// il programma propone per prime, e si possono sempre cambiare al momento.
+function ConsigliatiPatologia({ patologiaId }: { patologiaId: number }): React.JSX.Element {
+  const api = window.api
+  return (
+    <div className="consigliati-patologia">
+      <ElencoConsigliati
+        titolo="Distretti da valutare"
+        spiegazione="Compariranno già spuntati aprendo una valutazione obiettiva di un paziente con questa patologia."
+        chiaveVoci="distretti"
+        chiaveScelti={`patologiaDistretti:${patologiaId}`}
+        patologiaId={patologiaId}
+        leggiVoci={api.distretti.list}
+        etichetta={(d) => d.nome}
+        leggi={api.patologie.distretti}
+        salva={api.patologie.setDistretti}
+      />
+      <ElencoConsigliati
+        titolo="Questionari consigliati"
+        spiegazione="Premendo «Compila» nella scheda di un paziente con questa patologia saranno i primi dell’elenco, senza passare dalla categoria."
+        chiaveVoci="questionari"
+        chiaveScelti={`patologiaQuestionari:${patologiaId}`}
+        patologiaId={patologiaId}
+        leggiVoci={() => api.questionari.list(false)}
+        etichetta={(q) => q.nome}
+        leggi={api.patologie.questionari}
+        salva={api.patologie.setQuestionari}
+      />
+      <ElencoConsigliati
+        titolo="Protocolli di screening consigliati"
+        spiegazione="Cominciando uno screening per un paziente con questa patologia saranno i primi dell’elenco. Se è uno solo, sarà già scelto."
+        chiaveVoci="protocolli"
+        chiaveScelti={`patologiaProtocolli:${patologiaId}`}
+        patologiaId={patologiaId}
+        leggiVoci={() => api.screening.list(null)}
+        etichetta={(p) => `${p.sport} · ${p.nome}`}
+        leggi={api.patologie.protocolli}
+        salva={api.patologie.setProtocolli}
+      />
+    </div>
   )
+}
+
+function ElencoConsigliati<T extends { id: number; archiviato?: 0 | 1 }>({
+  titolo,
+  spiegazione,
+  chiaveVoci,
+  chiaveScelti,
+  patologiaId,
+  leggiVoci,
+  etichetta,
+  leggi,
+  salva
+}: {
+  titolo: string
+  spiegazione: string
+  // con che nome sono tenuti da parte gli elenchi (precarico.ts)
+  chiaveVoci: string
+  chiaveScelti: string
+  patologiaId: number
+  leggiVoci: () => Promise<T[]>
+  etichetta: (voce: T) => string
+  leggi: (patologiaId: number) => Promise<number[]>
+  salva: (patologiaId: number, ids: number[]) => Promise<void>
+}): React.JSX.Element | null {
+  const [voci, setVoci] = useState<T[]>(() => daPrecarico(chiaveVoci, []))
+  const [scelti, setScelti] = useState<number[]>(() => daPrecarico(chiaveScelti, []))
 
   useEffect(() => {
-    void window.api.distretti.list().then(setDistretti)
-    void window.api.patologie.distretti(patologiaId).then(setScelti)
+    void leggiVoci().then(setVoci)
+    void leggi(patologiaId).then(setScelti)
+    // le due letture sono sempre le stesse per questo elenco: conta solo la patologia
   }, [patologiaId])
 
   const alterna = (id: number): void => {
     const nuovi = scelti.includes(id) ? scelti.filter((x) => x !== id) : [...scelti, id]
     setScelti(nuovi)
-    window.api.patologie
-      .setDistretti(patologiaId, nuovi)
-      .catch((e) => toastErrore(errMsg(e)))
+    salva(patologiaId, nuovi).catch((e) => toastErrore(errMsg(e)))
   }
 
-  if (distretti.length === 0) return <></>
+  // Uno archiviato resta fra gli scelti (se torna, torna consigliato) ma non si vede.
+  const visibili = voci.filter((v) => v.archiviato !== 1)
+  if (visibili.length === 0) return null
 
   return (
     <details className="blocco-apribile">
-      <summary>Distretti da valutare ({scelti.length})</summary>
+      <summary>
+        {titolo} ({visibili.filter((v) => scelti.includes(v.id)).length})
+      </summary>
       <div className="contenuto-apribile">
-        <p className="hint">
-          Compariranno già spuntati aprendo una valutazione obiettiva di un paziente con questa
-          patologia.
-        </p>
+        <p className="hint">{spiegazione}</p>
         <ul className="checkbox-list">
-          {distretti.map((d) => (
-            <li key={d.id}>
+          {visibili.map((v) => (
+            <li key={v.id}>
               <label>
-                <input
-                  type="checkbox"
-                  checked={scelti.includes(d.id)}
-                  onChange={() => alterna(d.id)}
-                />
-                {d.nome}
+                <input type="checkbox" checked={scelti.includes(v.id)} onChange={() => alterna(v.id)} />
+                {etichetta(v)}
               </label>
             </li>
           ))}

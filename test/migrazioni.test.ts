@@ -156,3 +156,40 @@ test("La migrazione 68 conserva gli step di prima e ammette lo stesso esercizio 
   assert.deepEqual(db.pragma('foreign_key_check'), [])
   db.close()
 })
+
+// La 82 porta le foto degli esercizi in una tabella loro.
+test('La migrazione 82 sposta le foto degli esercizi senza perderne e senza toccare il resto', () => {
+  const db = new Database(':memory:')
+  db.pragma('foreign_keys = ON')
+  registraFunzioniMigrazioni(db)
+  for (let i = 0; i < 81; i++) {
+    db.exec(MIGRATIONS[i])
+    db.pragma(`user_version = ${i + 1}`)
+  }
+  const cat = Number(db.prepare("INSERT INTO categorie (nome) VALUES ('Forza')").run().lastInsertRowid)
+  const ins = db.prepare(
+    "INSERT INTO esercizi (nome, categoria_id, immagine, nota_tecnica, gambe, tipo, sport) VALUES (?, ?, ?, 'nota', 'scelta', 'rinforzo', 'Calcio')"
+  )
+  const foto = 'data:image/jpeg;base64,' + 'A'.repeat(200_000)
+  const con = Number(ins.run('Con foto', cat, foto).lastInsertRowid)
+  const senza = Number(ins.run('Senza foto', cat, null).lastInsertRowid)
+  const pz = Number(db.prepare("INSERT INTO pazienti (nome, cognome) VALUES ('A', 'B')").run().lastInsertRowid)
+  const sed = Number(db.prepare("INSERT INTO sedute (paziente_id, data) VALUES (?, '2026-12-01')").run(pz).lastInsertRowid)
+  db.prepare('INSERT INTO seduta_esercizi (seduta_id, esercizio_id, ordine) VALUES (?, ?, 0)').run(sed, con)
+  const senzaFoto = (): unknown[] =>
+    (db.prepare('SELECT * FROM esercizi ORDER BY id').all() as Record<string, unknown>[]).map(({ immagine: _, ...e }) => e)
+  const prima = senzaFoto()
+
+  runMigrations(db)
+
+  assert.deepEqual(senzaFoto(), prima, 'gli esercizi sono gli stessi')
+  assert.deepEqual(db.prepare('SELECT * FROM esercizio_foto').all(), [{ esercizio_id: con, immagine: foto }])
+  assert.equal((db.prepare('SELECT COUNT(*) AS n FROM seduta_esercizi WHERE esercizio_id = ?').get(con) as { n: number }).n, 1)
+  // la foto se ne va con il suo esercizio
+  db.prepare('INSERT INTO esercizio_foto (esercizio_id, immagine) VALUES (?, ?)').run(senza, 'x')
+  db.prepare('DELETE FROM esercizi WHERE id = ?').run(senza)
+  assert.equal((db.prepare('SELECT COUNT(*) AS n FROM esercizio_foto').get() as { n: number }).n, 1)
+  assert.equal(db.pragma('integrity_check', { simple: true }), 'ok')
+  assert.deepEqual(db.pragma('foreign_key_check'), [])
+  db.close()
+})

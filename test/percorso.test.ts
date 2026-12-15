@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { archivioDiProva } from './archivio-di-prova'
 import { getDb } from '../src/main/db'
 import {
+  consigliati,
   creaFase,
   creaObiettivo,
   creaPatologia,
@@ -21,6 +22,7 @@ import {
   eliminaSezione,
   impostaCampo,
   impostaCategorieSezione,
+  impostaConsigliati,
   rinominaFase,
   rinominaPatologia
 } from '../src/main/percorso'
@@ -130,4 +132,37 @@ test('Eliminare una patologia porta con se\' fasi, obiettivi e test, e il cestin
   // una fase eliminata da sola
   eliminaFase(fase)
   assert.deepEqual(elencoFasi(pat), [])
+})
+
+test('I consigliati di una patologia: si scelgono, seguono il cestino, spariscono con quello che citano', () => {
+  const ins = (sql: string): number => Number(getDb().prepare(sql).run().lastInsertRowid)
+  const pat = creaPatologia('Con consigliati')
+  const altra = creaPatologia('Senza consigliati')
+  const q1 = ins("INSERT INTO questionari (nome) VALUES ('IKDC consigliato')")
+  const q2 = ins("INSERT INTO questionari (nome) VALUES ('KOOS consigliato')")
+  const prot = ins("INSERT INTO screening_protocolli (nome, sport) VALUES ('RTP consigliato', 'Calcio')")
+  const dis = ins("INSERT INTO distretti (nome) VALUES ('Ginocchio consigliato')")
+
+  impostaConsigliati('questionari', pat, [q2, q1, q1])
+  impostaConsigliati('protocolli', pat, [prot])
+  impostaConsigliati('distretti', pat, [dis])
+  assert.deepEqual(consigliati('questionari', pat), [q1, q2], 'un doppione non da\' errore')
+  assert.deepEqual(consigliati('protocolli', pat), [prot])
+  assert.deepEqual(consigliati('distretti', pat), [dis])
+  assert.deepEqual(consigliati('questionari', altra), [])
+
+  // la scelta nuova sostituisce quella di prima
+  impostaConsigliati('questionari', pat, [q2])
+  assert.deepEqual(consigliati('questionari', pat), [q2])
+
+  // eliminata e rimessa a posto, la patologia ha ancora i suoi consigliati
+  eliminaPatologia(pat)
+  assert.deepEqual(consigliati('questionari', pat), [])
+  ripristina(elencoCestino().find((v) => v.etichetta === 'Con consigliati')!.id)
+  assert.deepEqual(consigliati('questionari', pat), [q2])
+  assert.deepEqual(consigliati('protocolli', pat), [prot])
+
+  // un questionario eliminato non resta consigliato
+  getDb().prepare('DELETE FROM questionari WHERE id = ?').run(q2)
+  assert.deepEqual(consigliati('questionari', pat), [])
 })

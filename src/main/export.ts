@@ -100,7 +100,7 @@ function leggiSeduta(id: number, illustrata = false): DatiSedutaExport & { pazie
                   ? `, e.nota_tecnica, e.link, COALESCE(
                        (SELECT v.immagine FROM esercizio_varianti v
                         WHERE v.esercizio_id = se.esercizio_id AND v.nome = se.variante),
-                       e.immagine) AS immagine`
+                       (SELECT f.immagine FROM esercizio_foto f WHERE f.esercizio_id = se.esercizio_id)) AS immagine`
                   : ''
               }
        FROM seduta_esercizi se

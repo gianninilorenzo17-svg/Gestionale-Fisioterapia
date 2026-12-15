@@ -5,7 +5,7 @@ import { getDb } from './db'
 import { eliminaConCestino, eliminaPazientePerSempre } from './cestino'
 import { richiedeNomeOCognome, validaData } from './validazione'
 import { andamentoDolorePerPaziente } from './andamento-dolore'
-import { caricoPaziente } from './dose'
+import { pazientiConDoloreInSalita } from './dose'
 import type {
   PazienteCreateInput,
   PazienteDettaglio,
@@ -62,14 +62,16 @@ export function elencoPazienti(): PazienteDettaglio[] {
     )
     .all() as PazienteDettaglio[]
   // L'avviso del carico (dolore in salita) vale solo per chi e' in trattamento
-  // e ha gia' delle sedute; un errore in un paziente non toglie l'elenco.
+  // e ha gia' delle sedute; un errore nel conto non toglie l'elenco.
+  let inSalita = new Set<number>()
+  try {
+    inSalita = pazientiConDoloreInSalita()
+  } catch {
+    // l'elenco esce senza l'avviso
+  }
   for (const r of righe) {
     if (r.stato !== 'trattamento' || r.ultima_seduta == null) continue
-    try {
-      r.dolore_in_salita = caricoPaziente(r.id).avviso != null
-    } catch {
-      r.dolore_in_salita = false
-    }
+    r.dolore_in_salita = inSalita.has(r.id)
   }
   return righe
 }

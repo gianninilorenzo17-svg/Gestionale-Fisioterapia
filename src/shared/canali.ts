@@ -234,6 +234,11 @@ export interface Canali {
   // distretti abituali della patologia: preselezione della valutazione
   'patologie:distretti': (patologiaId: number) => number[]
   'patologie:setDistretti': (patologiaId: number, distrettoIds: number[]) => void
+  // questionari e protocolli di screening consigliati: si propongono per primi
+  'patologie:questionari': (patologiaId: number) => number[]
+  'patologie:setQuestionari': (patologiaId: number, questionarioIds: number[]) => void
+  'patologie:protocolli': (patologiaId: number) => number[]
+  'patologie:setProtocolli': (patologiaId: number, protocolloIds: number[]) => void
   'gruppi:list': () => Gruppo[]
   'gruppi:create': (nome: string) => number
   'gruppi:update': (id: number, nome: string) => void
@@ -702,7 +707,11 @@ export const MAPPA_API = {
     remove: 'patologie:delete',
     reorder: 'patologie:reorder',
     distretti: 'patologie:distretti',
-    setDistretti: 'patologie:setDistretti'
+    setDistretti: 'patologie:setDistretti',
+    questionari: 'patologie:questionari',
+    setQuestionari: 'patologie:setQuestionari',
+    protocolli: 'patologie:protocolli',
+    setProtocolli: 'patologie:setProtocolli'
   },
   gruppi: {
     list: 'gruppi:list',

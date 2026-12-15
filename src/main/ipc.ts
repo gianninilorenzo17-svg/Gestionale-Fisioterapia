@@ -26,7 +26,9 @@ import {
   doveDati,
   impostazioniLeggibili,
   ricominciaImpostazioni,
+  cartellaFile,
   cartellaTabelle,
+  ricordaCartellaFile,
   impostaBarraScura,
   impostaCartellaCopia,
   impostaCartellaTabelle,
@@ -199,7 +201,9 @@ import {
   eliminaPatologia,
   eliminaSezione,
   eliminaTestAvanzamento,
+  consigliati,
   impostaCampo,
+  impostaConsigliati,
   impostaCategorieSezione,
   rinominaFase,
   rinominaObiettivo,
@@ -716,23 +720,18 @@ export function registerIpc(): void {
   })
   handle('distretti:reorder', (ids: number[]) => riordina('distretti', ids))
 
-  handle('patologie:distretti', (patologiaId: number) =>
-    (
-      getDb()
-        .prepare('SELECT distretto_id FROM patologia_distretti WHERE patologia_id = ?')
-        .all(patologiaId) as { distretto_id: number }[]
-    ).map((r) => r.distretto_id)
+  handle('patologie:distretti', (patologiaId: number) => consigliati('distretti', patologiaId))
+  handle('patologie:setDistretti', (patologiaId: number, ids: number[]) =>
+    impostaConsigliati('distretti', patologiaId, ids)
   )
-  handle('patologie:setDistretti', (patologiaId: number, ids: number[]) => {
-    const db = getDb()
-    db.transaction(() => {
-      db.prepare('DELETE FROM patologia_distretti WHERE patologia_id = ?').run(patologiaId)
-      const ins = db.prepare(
-        'INSERT INTO patologia_distretti (patologia_id, distretto_id) VALUES (?, ?)'
-      )
-      for (const d of ids) ins.run(patologiaId, d)
-    })()
-  })
+  handle('patologie:questionari', (patologiaId: number) => consigliati('questionari', patologiaId))
+  handle('patologie:setQuestionari', (patologiaId: number, ids: number[]) =>
+    impostaConsigliati('questionari', patologiaId, ids)
+  )
+  handle('patologie:protocolli', (patologiaId: number) => consigliati('protocolli', patologiaId))
+  handle('patologie:setProtocolli', (patologiaId: number, ids: number[]) =>
+    impostaConsigliati('protocolli', patologiaId, ids)
+  )
 
   // ---- Valutazioni obiettive ----
   handle('valutazioni:list', (pazienteId: number) =>
@@ -796,11 +795,13 @@ export function registerIpc(): void {
   handle('pedana:scegliFile', async (pazienteId: number | null) => {
     const { canceled, filePaths } = await dialog.showOpenDialog({
       title: 'Scegli il file della pedana (.pedana.json)',
+      defaultPath: cartellaFile('pedana'),
       properties: ['openFile'],
       filters: [{ name: 'File della pedana', extensions: ['json'] }]
     })
     if (canceled || filePaths.length === 0) return null
     const percorso = filePaths[0]
+    ricordaCartellaFile('pedana', percorso)
     // Il nome del file di solito contiene quello del paziente: non deve finire
     // nel registro degli errori, come per i referti.
     let dati: Buffer
@@ -956,10 +957,12 @@ export function registerIpc(): void {
   handle('scegliImmagine', async () => {
     const { canceled, filePaths } = await dialog.showOpenDialog({
       title: "Scegli l'immagine dell'esercizio",
+      defaultPath: cartellaFile('foto'),
       properties: ['openFile'],
       filters: [{ name: 'Immagini', extensions: ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif'] }]
     })
     if (canceled || filePaths.length === 0) return null
+    ricordaCartellaFile('foto', filePaths[0])
     let img = nativeImage.createFromPath(filePaths[0])
     if (img.isEmpty()) throw new Error('Immagine non leggibile o in un formato non supportato.')
     img = entraNelRiquadro(img, IMG_LARGHEZZA_MAX, IMG_ALTEZZA_MAX)
@@ -1137,10 +1140,12 @@ export function registerIpc(): void {
   handle('farmaci:importaAifa', async () => {
     const { canceled, filePaths } = await dialog.showOpenDialog({
       title: 'Scegli il CSV della lista di trasparenza AIFA',
+      defaultPath: cartellaFile('aifa'),
       properties: ['openFile'],
       filters: [{ name: 'Elenco AIFA (CSV)', extensions: ['csv'] }]
     })
     if (canceled || filePaths.length === 0) return null
+    ricordaCartellaFile('aifa', filePaths[0])
     let dati: Buffer
     try {
       dati = readFileSync(filePaths[0])
@@ -1378,10 +1383,12 @@ export function registerIpc(): void {
   handle('bioimmagini:aggiungi', async (pazienteId: number) => {
     const { canceled, filePaths } = await dialog.showOpenDialog({
       title: 'Scegli il referto (foto o PDF)',
+      defaultPath: cartellaFile('referti'),
       properties: ['openFile', 'multiSelections'],
       filters: [{ name: 'Referti', extensions: ['png', 'jpg', 'jpeg', 'webp', 'pdf'] }]
     })
     if (canceled || filePaths.length === 0) return 0
+    ricordaCartellaFile('referti', filePaths[0])
     let aggiunti = 0
     for (const percorso of filePaths) {
       const nome = basename(percorso)

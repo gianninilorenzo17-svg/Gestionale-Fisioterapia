@@ -38,6 +38,35 @@ export function eliminaPatologia(id: number): void {
   eliminaConCestino('patologie', id, 'Patologia', nomeDi('patologie', id))
 }
 
+// Quello che di solito serve con una patologia: i distretti da valutare (gia'
+// spuntati aprendo una valutazione), i questionari e i protocolli di screening
+// (proposti per primi). Sono suggerimenti: non vincolano niente.
+const CONSIGLIATI = {
+  distretti: { tabella: 'patologia_distretti', colonna: 'distretto_id' },
+  questionari: { tabella: 'patologia_questionari', colonna: 'questionario_id' },
+  protocolli: { tabella: 'patologia_protocolli', colonna: 'protocollo_id' }
+} as const
+export type Consigliati = keyof typeof CONSIGLIATI
+
+export function consigliati(cosa: Consigliati, patologiaId: number): number[] {
+  const { tabella, colonna } = CONSIGLIATI[cosa]
+  return (
+    getDb()
+      .prepare(`SELECT ${colonna} AS id FROM ${tabella} WHERE patologia_id = ? ORDER BY ${colonna}`)
+      .all(patologiaId) as { id: number }[]
+  ).map((r) => r.id)
+}
+
+export function impostaConsigliati(cosa: Consigliati, patologiaId: number, ids: number[]): void {
+  const { tabella, colonna } = CONSIGLIATI[cosa]
+  const db = getDb()
+  db.transaction(() => {
+    db.prepare(`DELETE FROM ${tabella} WHERE patologia_id = ?`).run(patologiaId)
+    const ins = db.prepare(`INSERT INTO ${tabella} (patologia_id, ${colonna}) VALUES (?, ?)`)
+    for (const id of new Set(ids)) ins.run(patologiaId, id)
+  })()
+}
+
 // ---- Fasi ----
 // Tutte le fasi della patologia, palestra e campo insieme: chi le usa
 // filtra secondo il posto in cui deve mostrarle.

@@ -463,3 +463,24 @@ test('Cestino: ogni eliminazione si comunica, con la voce da cui si annulla', ()
   ripristina(viste[0].id)
   assert.equal((c.prepare('SELECT COUNT(*) AS n FROM pazienti WHERE id = ?').get(pz) as { n: number }).n, 1, "con quell'id si annulla")
 })
+
+// Fino alla migrazione 81 la foto era una colonna dell'esercizio: le voci messe
+// nel cestino allora ce l'hanno dentro, e devono tornare a posto lo stesso.
+test('Cestino: un esercizio eliminato quando la foto stava nella sua riga torna con la foto', () => {
+  const c = getDb()
+  const cat = Number(c.prepare("INSERT INTO categorie (nome) VALUES ('Cat foto vecchia')").run().lastInsertRowid)
+  const voce = (id: number, nome: string, immagine: string | null): number =>
+    Number(
+      c
+        .prepare("INSERT INTO cestino (tipo, etichetta, quando, contenuto, righe) VALUES ('Esercizio', ?, '2026-12-01T10:00:00Z', ?, 1)")
+        .run(nome, JSON.stringify([{ tabella: 'esercizi', righe: [{ id, nome, categoria_id: cat, immagine, gambe: 'due' }] }]))
+        .lastInsertRowid
+    )
+  const con = voce(90001, 'Con foto vecchia', 'data:image/png;base64,AAAA')
+  const senza = voce(90002, 'Senza foto vecchia', null)
+  ripristina(con)
+  ripristina(senza)
+  const foto = c.prepare('SELECT esercizio_id, immagine FROM esercizio_foto WHERE esercizio_id > 90000').all()
+  assert.deepEqual(foto, [{ esercizio_id: 90001, immagine: 'data:image/png;base64,AAAA' }])
+  assert.equal((c.prepare('SELECT COUNT(*) AS n FROM esercizi WHERE id > 90000').get() as { n: number }).n, 2)
+})

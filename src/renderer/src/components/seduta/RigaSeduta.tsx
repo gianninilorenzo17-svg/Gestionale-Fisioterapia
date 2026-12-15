@@ -140,6 +140,10 @@ function RigaSeduta({
             </button>
           )}
         </span>
+        {/* Sotto al nome, tutti sulla stessa riga: «in cosa conta», la modalita'
+            e la variante non vanno mai uno sotto l'altro. */}
+        {(alVolo && dose) || gambe === 'scelta' || mono || varianti.length > 0 || r.variante ? (
+        <div className="testata-opzioni">
         {alVolo && dose && (
           <Tendina
             className={`select-variante select-conta${r.conta ? ' con-variante' : ''}`}
@@ -199,6 +203,8 @@ function RigaSeduta({
             )}
           </Tendina>
         )}
+        </div>
+        ) : null}
       </div>
       {/* La dose accanto al nome, ogni casella con la sua etichetta sopra: si
           legge cosa e' cosa anche a riga piena. La nota sta su una riga sua,

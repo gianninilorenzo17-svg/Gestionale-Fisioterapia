@@ -15,7 +15,10 @@ export const percorso: ArgomentoGuida = {
     'neurologico',
     'movimenti',
     'gradi',
-    'lato'
+    'lato',
+    'consigliati',
+    'questionari',
+    'screening'
   ],
   blocchi: [
     {
@@ -59,9 +62,11 @@ export const percorso: ArgomentoGuida = {
             'Apri le patologie: [[Configurazione > Patologie e fasi]].',
             'Premi **+**, scrivi il nome (es. «Ricostruzione LCA») e premi **Aggiungi**.',
             'Apri la patologia e premi **Aggiungi fase**, una per ogni fase, nell’ordine in cui si fanno.',
-            'Se vuoi, apri **Distretti da valutare** e spunta i distretti che devono comparire già spuntati nella valutazione obiettiva di questi pazienti.'
+            'Se vuoi, apri **Distretti da valutare** e spunta i distretti che devono comparire già spuntati nella valutazione obiettiva di questi pazienti.',
+            'Allo stesso modo, in **Questionari consigliati** e **Protocolli di screening consigliati** spunta quelli che usi di solito: per questi pazienti saranno i primi da scegliere.'
           ]
-        }
+        },
+        'Sono solo suggerimenti: si può sempre scegliere altro.'
       ]
     },
     {

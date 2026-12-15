@@ -100,7 +100,11 @@ export function preparaPatologia(patologiaId: number): Promise<void> {
   return leggiTutto({
     [`fasi:${patologiaId}`]: api.fasi.list(patologiaId),
     distretti: api.distretti.list(),
-    [`patologiaDistretti:${patologiaId}`]: api.patologie.distretti(patologiaId)
+    [`patologiaDistretti:${patologiaId}`]: api.patologie.distretti(patologiaId),
+    questionari: api.questionari.list(false),
+    [`patologiaQuestionari:${patologiaId}`]: api.patologie.questionari(patologiaId),
+    protocolli: api.screening.list(null),
+    [`patologiaProtocolli:${patologiaId}`]: api.patologie.protocolli(patologiaId)
   })
 }
 

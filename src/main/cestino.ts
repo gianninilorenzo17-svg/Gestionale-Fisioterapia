@@ -189,6 +189,22 @@ function conByte(foto: Fotografia[]): Fotografia[] {
   return foto
 }
 
+// Le voci messe nel cestino prima della migrazione 82 hanno la foto dentro alla
+// riga dell'esercizio: ora sta in una tabella sua, e la colonna di prima non c'e'
+// piu'. Si sposta qui, senno' quell'esercizio non si rimetterebbe a posto.
+function conFotoAParte(foto: Fotografia[]): Fotografia[] {
+  const spostate: Record<string, unknown>[] = []
+  for (const { tabella, righe } of foto) {
+    if (tabella !== 'esercizi') continue
+    for (const riga of righe) {
+      if (!('immagine' in riga)) continue
+      if (riga.immagine != null) spostate.push({ esercizio_id: riga.id, immagine: riga.immagine })
+      delete riga.immagine
+    }
+  }
+  return spostate.length > 0 ? [...foto, { tabella: 'esercizio_foto', righe: spostate }] : foto
+}
+
 // Una riga si riconosce dal suo id. Le tabelle di collegamento non ce l'hanno:
 // li' la riga intera fa da chiave (le colonne arrivano sempre nello stesso
 // ordine, da SELECT *).
@@ -453,7 +469,7 @@ export function ripristina(idCestino: number): void {
     | { contenuto: string }
     | undefined
   if (!voce) throw new Error('Questa voce del cestino non c’è più.')
-  const grezza = conByte(JSON.parse(voce.contenuto) as Fotografia[])
+  const grezza = conFotoAParte(conByte(JSON.parse(voce.contenuto) as Fotografia[]))
   const azzerati = grezza.flatMap((f) => f.azzerati ?? [])
   const foto = normalizza(db, grezza)
   azzeraLegamiPersi(db, foto)

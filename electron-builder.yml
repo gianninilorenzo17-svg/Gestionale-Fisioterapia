@@ -6,6 +6,12 @@ files:
   - out/**
   - resources/**
   - '!src/**'
+  # il modulo SQLite porta i file gia' pronti per tutti i sistemi, e i sorgenti:
+  # nell'installer serve solo quello di Windows
+  - '!node_modules/better-sqlite3-multiple-ciphers/{deps,src}/**'
+  - '!node_modules/better-sqlite3-multiple-ciphers/prebuilds/{darwin,linux,linuxmusl}-*.node'
+# il modulo SQLite e' gia' pronto (prebuilds): niente da ricompilare
+npmRebuild: false
 win:
   target:
     - nsis

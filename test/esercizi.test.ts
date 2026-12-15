@@ -259,8 +259,19 @@ test('L\'immagine dell\'esercizio: solo immagini vere e leggere, e si legge a pa
   assert.throws(() => impostaImmagine(id, 'data:text/html;base64,PHNjcmlwdD4='), /formato valido/)
   assert.throws(() => impostaImmagine(id, 'data:image/png;base64,' + 'A'.repeat(3 * 1024 * 1024)), /troppo pesante/)
   assert.equal(leggiImmagine(id), 'data:image/png;base64,iVBORw0KGgo=', 'un rifiuto non cambia niente')
+  // cambiarla mette quella nuova al posto di quella di prima
+  impostaImmagine(id, 'data:image/png;base64,AAAA')
+  assert.equal(leggiImmagine(id), 'data:image/png;base64,AAAA')
+  // eliminando l'esercizio la foto va nel cestino con lui, e torna con lui
+  eliminaEsercizio(id)
+  const restano = (): number =>
+    (getDb().prepare('SELECT COUNT(*) AS n FROM esercizio_foto WHERE esercizio_id = ?').get(id) as { n: number }).n
+  assert.equal(restano(), 0)
+  ripristina(elencoCestino().find((v) => v.etichetta === 'Con foto')!.id)
+  assert.equal(leggiImmagine(id), 'data:image/png;base64,AAAA')
   impostaImmagine(id, null)
   assert.equal(leggiImmagine(id), null)
+  assert.equal((elencoEsercizi(false) as { id: number; ha_immagine: number }[]).find((e) => e.id === id)!.ha_immagine, 0)
   assert.throws(() => leggiImmagine(999999), /non trovato/)
 })
 

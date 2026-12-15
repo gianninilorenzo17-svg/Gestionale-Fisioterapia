@@ -16,11 +16,11 @@
     "e2e": "electron-vite build && playwright test",
     "dev:reset": "tsx scripts/reset-dati.ts",
     "build:win": "electron-vite build && electron-builder --win --publish never",
-    "postinstall": "electron-builder install-app-deps"
+    "postinstall": "install-electron"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",
-    "better-sqlite3-multiple-ciphers": "^12.2.0",
+    "better-sqlite3-multiple-ciphers": "^13.2.0",
     "docx": "^9.7.1",
     "electron-updater": "^6.8.9",
     "lucide-react": "^1.31.0"
@@ -32,7 +32,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^5.0.0",
-    "electron": "^38.2.0",
+    "electron": "^45.7.0",
     "electron-builder": "^26.0.12",
     "electron-vite": "^4.0.0",
     "jszip": "^3.10.2",

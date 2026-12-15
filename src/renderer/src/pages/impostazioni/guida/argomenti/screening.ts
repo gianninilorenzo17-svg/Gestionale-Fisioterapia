@@ -60,7 +60,7 @@ export const screening: ArgomentoGuida = {
         {
           passi: [
             'Apri **Return To Play** dal menu a sinistra e premi **+** (**Nuovo screening**).',
-            'Scegli il **Paziente**, il **Protocollo** e la **Data**, poi **Comincia**.',
+            'Scegli il **Paziente**, il **Protocollo** e la **Data**, poi **Comincia**. I protocolli consigliati per la sua patologia sono i primi dell’elenco; se è uno solo è già scelto.',
             'Per ogni test scrivi le prove. Se si fa una gamba per volta compaiono **Destra** e **Sinistra**: il lato operato è quello scritto nella scheda del paziente, e sotto compare l’**LSI** con «superato» o «sotto la soglia».',
             'Per i questionari premi **Compila**: il risultato resta anche nella scheda del paziente.',
             'Premi **Salva**.'

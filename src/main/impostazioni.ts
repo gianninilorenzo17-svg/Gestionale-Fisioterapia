@@ -10,7 +10,7 @@ import {
   type Tema
 } from '../shared/temi'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'fs'
-import { join } from 'path'
+import { dirname, join } from 'path'
 import { spostaFileDati } from './file-dati'
 import { leggiJsonPerScrivere, scriviAtomico } from './scrittura'
 import { registraErrore } from './registro'
@@ -44,11 +44,16 @@ interface Impostazioni {
   ingrandimento?: number
   cartellaCopia?: string
   cartellaTabelle?: string
+  // da dove si e' preso l'ultimo file, per ogni tipo di file (vedi cartellaFile)
+  cartelleFile?: Partial<Record<TipoFile, string>>
   copiaFallita?: CopiaFallita | null
   // Quando e' stata fatta l'ultima copia fuori dal computer (chiavetta, disco
   // esterno): le copie automatiche stanno sullo stesso disco dell'archivio.
   ultimaCopiaFuori?: string
 }
+
+// I file che si scelgono dal computer con la finestra «apri».
+export type TipoFile = 'foto' | 'referti' | 'pedana' | 'aifa'
 
 // Una copia automatica non riuscita. Quella di chiusura fallisce quando non c'e'
 // piu' nessuno davanti allo schermo: si scrive qui e si dice al prossimo accesso.
@@ -238,6 +243,21 @@ export function cartellaCopia(): string | undefined {
 
 export function impostaCartellaCopia(dir: string): void {
   salva({ cartellaCopia: dir })
+}
+
+// La cartella da cui si e' preso l'ultimo file di quel tipo, per ripartire da li'.
+// Da Electron 43 una finestra «apri» senza indicazioni parte sempre da Download,
+// mentre prima ci pensava Windows. Se la cartella non c'e' piu' (una chiavetta
+// tolta) si parte da Download.
+export function cartellaFile(tipo: TipoFile): string | undefined {
+  const dir = leggi().cartelleFile?.[tipo]
+  return dir && existsSync(dir) ? dir : undefined
+}
+
+export function ricordaCartellaFile(tipo: TipoFile, percorso: string): void {
+  const dir = dirname(percorso)
+  const attuali = leggi().cartelleFile
+  if (attuali?.[tipo] !== dir) salva({ cartelleFile: { ...attuali, [tipo]: dir } })
 }
 
 export function cartellaTabelle(): string | undefined {

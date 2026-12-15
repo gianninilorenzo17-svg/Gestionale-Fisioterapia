@@ -227,7 +227,9 @@ export default function DiarioSeduta({
           </span>
         )}
       </div>
-      <div className="come-va-riga">
+      {/* Andamento, nota e trattamenti su una riga sola: a capo ci vanno solo
+          se la finestra e' stretta. */}
+      <div className="come-va-riga come-va-tecniche">
         <span className="scelta-coppia segmentata">
           {ANDAMENTI.map((a) => (
             <button
@@ -247,8 +249,6 @@ export default function DiarioSeduta({
           value={riferito}
           onChange={(e) => onCambia({ riferito: e.target.value })}
         />
-      </div>
-      <div className="come-va-riga come-va-tecniche">
         {inRiga.map((t) => {
           const dentro = tecnicaIds.includes(t.id)
           return (
@@ -275,8 +275,8 @@ export default function DiarioSeduta({
             </span>
           )
         })}
-        <button type="button" className="btn-piccolo" aria-expanded={pannello} onClick={() => setPannello(!pannello)}>
-          <Plus size={14} /> Trattamento eseguito
+        <button type="button" className="btn-piccolo" title="Aggiungi un trattamento eseguito" aria-expanded={pannello} onClick={() => setPannello(!pannello)}>
+          <Plus size={14} /> Trattamento
         </button>
       </div>
       {pannello && (

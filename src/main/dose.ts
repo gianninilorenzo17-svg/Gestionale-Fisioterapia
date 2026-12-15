@@ -205,3 +205,39 @@ export function caricoPaziente(pazienteId: number): CaricoPaziente {
   }
   return { ...calcolo, nomi }
 }
+// Chi, fra i pazienti in trattamento, ha l'avviso del carico (dolore in salita):
+// per l'elenco dei pazienti, tutti insieme. L'avviso guarda solo le ultime tre
+// settimane con sedute, quindi di ognuno bastano i venti giorni prima della sua
+// ultima seduta (dal lunedi' di due settimane prima, nel caso piu' lungo); la
+// regola e' quella di caricoPaziente, che invece legge tutta la storia.
+export function pazientiConDoloreInSalita(): Set<number> {
+  const db = getDb()
+  const { oggi } = db.prepare(`SELECT date('now', 'localtime') AS oggi`).get() as { oggi: string }
+  const recenti = `s.id IN (
+    SELECT r.id FROM sedute r
+    JOIN (SELECT x.paziente_id, MAX(x.data) AS ultima
+          FROM sedute x JOIN pazienti p ON p.id = x.paziente_id
+          WHERE p.stato = 'trattamento' AND x.data <= ?
+          GROUP BY x.paziente_id) u ON u.paziente_id = r.paziente_id
+    WHERE r.data BETWEEN date(u.ultima, '-20 days') AND u.ultima)`
+  const sedute = db
+    .prepare(
+      `SELECT s.id, s.paziente_id, s.data, NULL AS fase_nome, COALESCE(f.campo, 0) AS campo, s.dolore, s.sforzo
+       FROM sedute s LEFT JOIN fasi f ON f.id = s.fase_id
+       WHERE ${recenti}
+       ORDER BY s.data, s.id`
+    )
+    .all(oggi) as (Omit<SedutaCarico, 'righe'> & { id: number; paziente_id: number })[]
+  const righe = perSeduta(righeConto(recenti, [oggi]))
+  const perPaziente = new Map<number, SedutaCarico[]>()
+  for (const { id, paziente_id, ...s } of sedute) {
+    const sue = perPaziente.get(paziente_id) ?? []
+    sue.push({ ...s, righe: righe.get(id) ?? [] })
+    perPaziente.set(paziente_id, sue)
+  }
+  const trovati = new Set<number>()
+  for (const [id, sue] of perPaziente) {
+    if (caricoSettimane({ sedute: sue, oggi }).avviso != null) trovati.add(id)
+  }
+  return trovati
+}

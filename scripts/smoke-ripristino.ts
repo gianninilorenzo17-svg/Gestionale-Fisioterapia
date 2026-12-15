@@ -616,14 +616,7 @@ try {
   } catch {
     // gia' chiuso
   }
-  // Se un controllo e' fallito con un file ancora aperto, la cartella non si
-  // cancella (EBUSY): non deve impedire di uscire, altrimenti la prova resta
-  // appesa invece di dire che e' fallita.
-  try {
-    rmSync(base, { recursive: true, force: true })
-  } catch (e) {
-    console.error(`Cartella della prova non cancellata: ${base}`, e)
-  }
+  // la cartella temporanea la cancella il lanciatore, a programma chiuso
 }
 app.exit(uscita)
 })()

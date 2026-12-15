@@ -58,6 +58,14 @@ Specifica originale e feedback dell'utente sono nei file `prompt-*.md` alla radi
   Una variante può avere la **foto sua** (`esercizio_varianti.immagine`, migrazione 80; `VarianteInput.immagine`
   assente = non toccata, null = tolta): scheda illustrata, PDF e «Vedi immagine» usano quella della variante
   scelta, altrimenti quella dell'esercizio (si ritrova dal nome della variante).
+- La **foto** di un esercizio sta in una tabella sua (`esercizio_foto`, migrazione 82), mai in una colonna di
+  `esercizi`: dentro alla riga rallentava ogni lettura delle colonne dopo (elenco pazienti da 0,1 a 10 secondi con 200
+  foto). Le voci del cestino di prima hanno ancora la colonna: le converte `conFotoAParte` in `cestino.ts`.
+  L'avviso «dolore in salita» dell'elenco pazienti si calcola per tutti insieme (`pazientiConDoloreInSalita`), mai
+  paziente per paziente.
+- I **consigliati** di una patologia (`consigliati` / `impostaConsigliati` in `main/percorso.ts`): distretti già
+  spuntati nella valutazione, questionari e protocolli di screening (migrazione 83) proposti per primi. Si spuntano in
+  Patologie e fasi, non obbligano a niente. Prova: `e2e/consigliati.spec.ts`.
 - La **dose** (ridisegnata con la migrazione 79) serve SOLO a programmare, come le progressioni: non entra in
   nessun documento. Disegno di riferimento: `prova-dosi-v7.html`. L'esercizio ha un **tipo** (`esercizi.tipo`:
   `rinforzo` / `plio_est` / `plio_int` / `non_conta`, vuoto = «Da sistemare») e per muscolo la sua categoria; le
@@ -84,7 +92,7 @@ Specifica originale e feedback dell'utente sono nei file `prompt-*.md` alla radi
   ritrovarlo: non entra in nessun documento. La regola di ricerca e' una sola, `corrispondePerSport` in
   `shared/varianti.ts` (anche «pallavolo salto»: le altre parole si cercano in nome e categoria), usata in seduta
   (`daProporre`: i risultati per sport non hanno il limite di dodici), in Libreria e nelle progressioni.
-- **Nomi lunghi**: nella riga della seduta il nome sta su una riga con i puntini e le icone subito accanto;
+- **Nomi lunghi**: nella riga della seduta il nome si legge intero (fino a due righe, poi i puntini) e sotto, SEMPRE sulla stessa riga (`.testata-opzioni` in `RigaSeduta`), stanno «Mono/Bipodalico» e la variante (la variante si accorcia, mai a capo); la seduta e' compatta: riquadri bassi, «Come va oggi» su una riga, «Esercizi» e dose sulla stessa riga (disegno `prova-seduta-v1.html`, B + nomi interi);
   nelle schede del paziente (finestra e PDF, con e senza immagini) va a capo fino a due righe.
 - **Monopodalico**: l'esercizio in libreria ha `gambe` (`due` / `scelta` / `una`). Su quelli «a
   scelta» la riga della seduta ha un bottoncino che mostra la modalità in corso («Bipodalico» / «Monopodalico»; il clic passa all'altra); «Monopodalico» si salva sulla riga
@@ -192,14 +200,14 @@ Specifica originale e feedback dell'utente sono nei file `prompt-*.md` alla radi
 
 ## Comandi
 ```bash
-npm install        # prima volta (scarica Electron, compila il modulo nativo per Electron)
+npm install        # prima volta
 npm run dev        # app in sviluppo con hot reload
                    # (per l'utente: scripts/avvia-prova.cmd, collegamento sul Desktop)
 npm run typecheck  # obbligatorio prima di committare
 npm run build      # build di produzione in out/
-npm test           # prove automatiche (Vitest, cartella test/) con l'ABI dell'app
+npm test           # prove automatiche (Vitest, cartella test/) dentro al motore dell'app
 npm test -- cestino  # solo i file di prova che contengono "cestino"
-npm run test:node  # le stesse prove con Node — richiede la ricompilazione, vedi sotto
+npm run test:node  # le stesse prove con Node
 npm run smoke:ripristino  # prova del ripristino delle copie e dell'aggiornamento di un archivio
                    # vecchio (avvia Electron per davvero)
 npm run dev:reset  # azzera i dati di sviluppo (li archivia, non li cancella)
@@ -214,30 +222,25 @@ prova andata male non deve toccare il database vero. Vedi `index.ts` (setPath us
 `nomeCartellaDati()` in `impostazioni.ts`. `npm run dev:reset` agisce solo sui percorsi che
 contengono `(dev)` e archivia con un suffisso data/ora invece di cancellare.
 
-### Trappola: modulo nativo e ABI
-`better-sqlite3-multiple-ciphers` è compilato una volta sola, per l'ABI di **Electron**, perché
-è quella che serve all'app. Node ne vuole un'altra, quindi `npm run test:node` (che gira con Node)
-pretenderebbe di ricompilarlo avanti e indietro — e non ci riesce nemmeno, se l'app è aperta:
-tiene il file `.node` bloccato.
+### Il modulo nativo (SQLite cifrato)
+`better-sqlite3-multiple-ciphers` dalla 13 usa la Node-API: i file gia' pronti (`prebuilds/`) vanno bene
+per Electron e per Node, di qualunque versione. La vecchia trappola dell'ABI (ricompilarlo avanti e
+indietro, l'app che si avviava «muta») non c'è più. Nell'installer entra solo il file di Windows
+(`files` in `electron-builder.yml`).
 
-**Usare `npm test`** (`scripts/test-app.mjs`): esegue Vitest dentro il runtime di Electron avviato
-come Node (`ELECTRON_RUN_AS_NODE=1`), quindi con l'ABI già giusta. Nessuna ricompilazione, funziona
-anche con l'app aperta.
+`npm test` (`scripts/test-app.mjs`) esegue Vitest dentro il runtime di Electron avviato come Node
+(`ELECTRON_RUN_AS_NODE=1`), quindi con lo stesso motore dell'app; funziona anche con l'app aperta.
+`npm run test:node` fa le stesse prove con Node (la CI su Linux).
 
-`npm run test:node` resta per la CI su Linux, dove non c'è un'app aperta; lì serve la sequenza:
-```bash
-npm rebuild better-sqlite3-multiple-ciphers   # -> Node, per le prove
-npm run test:node
-npx @electron/rebuild -f -m .                 # -> Electron, per far ripartire l'app (il -f e' obbligatorio)
-```
-Se l'app si avvia "muta" senza finestra, è quasi sempre questo: rilanciare l'ultimo comando.
+Da Electron 42 il pacchetto non scarica più il programma da solo: lo fa il nostro `postinstall`
+(`install-electron`), senza il quale `npm run dev` si ferma con «Electron uninstall». Da Electron 43 le finestre «apri» senza `defaultPath` partono
+da Download: dove si sceglie un file si usa `cartellaFile(tipo)` / `ricordaCartellaFile` (`impostazioni.ts`).
 
 `npm run smoke:ripristino` sta un gradino più in là: gli servono le **vere** API di Electron
 (`app.getPath`/`setPath`, da cui passano `impostazioni.ts` e `backup.ts`), che sotto
 `ELECTRON_RUN_AS_NODE=1` non ci sono. `scripts/smoke-ripristino.js` riavvia quindi se stesso
 dentro a Electron avviato per davvero (togliendo `ELECTRON_RUN_AS_NODE` dall'ambiente) ed esegue
-`scripts/smoke-ripristino.ts` con il loader di `tsx`. ABI già giusta, nessuna ricompilazione in
-più. Gira nel job Windows della CI; in locale va lanciato quando si tocca `backup.ts`, `db.ts` o
+`scripts/smoke-ripristino.ts` con il loader di `tsx`. Gira nel job Windows della CI; in locale va lanciato quando si tocca `backup.ts`, `db.ts` o
 le migrazioni. Lavora solo in cartelle temporanee.
 
 ### Le prove automatiche (`test/`)

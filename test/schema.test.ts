@@ -94,20 +94,10 @@ test('Vincoli e cascate: cosa si puo\' eliminare e cosa no', () => {
     (db.prepare('SELECT link FROM esercizi WHERE id = ?').get(esId) as { link: string }).link,
     'https://esempio.it/video'
   )
-  // v1.4: immagine opzionale sull'esercizio, assente finche' non la si carica
-  assert.equal(
-    (db.prepare('SELECT immagine FROM esercizi WHERE id = ?').get(esId) as { immagine: null })
-      .immagine,
-    null
-  )
-  db.prepare('UPDATE esercizi SET immagine = ? WHERE id = ?').run('data:image/png;base64,AAAA', esId)
-  assert.equal(
-    (
-      db.prepare('SELECT (immagine IS NOT NULL) AS ha FROM esercizi WHERE id = ?').get(esId) as {
-        ha: number
-      }
-    ).ha,
-    1
+  // la foto dell'esercizio sta in una tabella sua (migrazione 82), una per esercizio
+  db.prepare('INSERT INTO esercizio_foto (esercizio_id, immagine) VALUES (?, ?)').run(esId, 'data:image/png;base64,AAAA')
+  assert.throws(() =>
+    db.prepare('INSERT INTO esercizio_foto (esercizio_id, immagine) VALUES (?, ?)').run(esId, 'data:image/png;base64,BBBB')
   )
 
   // UNIQUE: patologia duplicata rifiutata

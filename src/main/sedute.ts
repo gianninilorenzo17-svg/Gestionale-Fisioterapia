@@ -186,7 +186,7 @@ export function leggiSeduta(id: number): SedutaDettaglio {
       `SELECT se.esercizio_id, se.nome_libero,
               COALESCE(e.nome, se.nome_libero) AS nome, c.nome AS categoria_nome, e.categoria_id, e.link,
               e.unita_carico,
-              (e.immagine IS NOT NULL) AS ha_immagine,
+              EXISTS (SELECT 1 FROM esercizio_foto f WHERE f.esercizio_id = se.esercizio_id) AS ha_immagine,
               se.serie, se.cluster, se.ripetizioni, se.rir, se.carico, se.recupero_cluster,
               se.recupero, se.nota, se.variante, se.monopodalico, se.seduta_sezione_id,
               COALESCE(se.tipo, e.tipo) AS tipo, se.conta

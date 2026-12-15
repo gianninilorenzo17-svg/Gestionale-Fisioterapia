@@ -11,7 +11,7 @@ import {
   type SettimanaCarico
 } from '../src/shared/carico-settimane'
 import type { RigaConto } from '../src/shared/dose'
-import { caricoPaziente } from '../src/main/dose'
+import { caricoPaziente, pazientiConDoloreInSalita } from '../src/main/dose'
 import { creaEsercizio } from '../src/main/esercizi'
 import { impostaSeduteSettimana } from '../src/main/pazienti'
 import { creaSeduta } from '../src/main/sedute'
@@ -202,4 +202,48 @@ test("Dall'archivio: sedute fino a oggi, voci e nomi dei muscoli", () => {
   // un paziente senza sedute
   const vuoto = ins("INSERT INTO pazienti (nome, cognome) VALUES ('Senza', 'Sedute')")
   assert.deepEqual(caricoPaziente(vuoto), { settimane: [], chiavi: [], avviso: null, nomi: {} })
+})
+
+// L'elenco dei pazienti chiede l'avviso per tutti insieme e legge solo le ultime
+// settimane: deve dire le stesse cose del conto completo, paziente per paziente.
+test("L'avviso per tutti i pazienti insieme e' lo stesso del conto di ognuno", () => {
+  const db = getDb()
+  const ins = (sql: string, ...a: unknown[]): number => Number(db.prepare(sql).run(...a).lastInsertRowid)
+  const cat = ins("INSERT INTO categorie (nome) VALUES ('Muscolo avviso')")
+  const es = ins("INSERT INTO esercizi (nome, categoria_id, tipo) VALUES ('Leg press avviso', ?, 'rinforzo')", cat)
+  // numeri sempre uguali a ogni giro, per avere ogni volta gli stessi casi
+  let seme = 7
+  const caso = (n: number): number => (seme = (seme * 48271) % 2147483647) % n
+  const giorno = (fa: number): string => {
+    const d = new Date()
+    d.setDate(d.getDate() - fa)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  }
+  const pazienti: number[] = []
+  for (let p = 0; p < 60; p++) {
+    const pz = ins("INSERT INTO pazienti (nome, cognome) VALUES ('Avviso', ?)", String(p))
+    pazienti.push(pz)
+    const ultima = caso(40) - 5 // per qualcuno c'e' gia' una seduta fissata
+    const salta = caso(4) === 0 ? 2 : -1 // a volte una settimana senza sedute
+    for (let w = 0; w < 6; w++) {
+      if (w === salta) continue
+      // piu' indietro si va, meno dolore e meno carico: quasi sempre in salita
+      const sed = ins(
+        'INSERT INTO sedute (paziente_id, data, dolore) VALUES (?, ?, ?)',
+        pz, giorno(ultima + w * 7 + caso(3)), caso(8) === 0 ? null : Math.max(0, 8 - w - caso(2))
+      )
+      const sez = ins("INSERT INTO seduta_sezioni (seduta_id, nome, ordine, obiettivo) VALUES (?, 'Forza', 0, 'forza')", sed)
+      ins(
+        "INSERT INTO seduta_esercizi (seduta_id, esercizio_id, seduta_sezione_id, serie, ripetizioni, ordine) VALUES (?, ?, ?, ?, '8', 0)",
+        sed, es, sez, String(Math.max(1, 8 - w))
+      )
+    }
+  }
+  const insieme = pazientiConDoloreInSalita()
+  const unoAUno = pazienti.filter((id) => caricoPaziente(id).avviso != null)
+  assert.ok(unoAUno.length > 5 && unoAUno.length < 55, `casi misti: ${unoAUno.length}`)
+  assert.deepEqual(pazienti.filter((id) => insieme.has(id)), unoAUno)
+  // chi ha concluso non c'e' piu'
+  db.prepare("UPDATE pazienti SET stato = 'concluso' WHERE id = ?").run(unoAUno[0])
+  assert.ok(!pazientiConDoloreInSalita().has(unoAUno[0]))
 })

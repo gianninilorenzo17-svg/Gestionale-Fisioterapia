@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ChevronLeft,
   ChevronRight,
@@ -447,6 +447,28 @@ function NuovoScreening({
   const [pazienteId, setPazienteId] = useState<number | ''>('')
   const [protocolloId, setProtocolloId] = useState<number | ''>('')
   const [data, setData] = useState(oggiIso())
+  // i protocolli consigliati per la patologia del paziente scelto
+  const [consigliati, setConsigliati] = useState<number[]>([])
+  // Un protocollo scelto a mano resta anche cambiando paziente; quello messo dal
+  // programma (era l'unico consigliato) segue il paziente.
+  const sceltoAMano = useRef(false)
+  const ultimoPaziente = useRef<number | ''>('')
+
+  const scegliPaziente = async (id: number | ''): Promise<void> => {
+    setPazienteId(id)
+    ultimoPaziente.current = id
+    const patologia = pazienti.find((p) => p.id === id)?.patologia_id
+    let ids: number[] = []
+    try {
+      if (patologia != null) ids = await window.api.patologie.protocolli(patologia)
+    } catch {
+      // senza consigli si sceglie dall'elenco, come sempre
+    }
+    if (ultimoPaziente.current !== id) return
+    const visibili = protocolli.filter((p) => ids.includes(p.id)).map((p) => p.id)
+    setConsigliati(visibili)
+    if (!sceltoAMano.current) setProtocolloId(visibili.length === 1 ? visibili[0] : '')
+  }
 
   useEffect(() => {
     void window.api.pazienti.list().then(setPazienti)
@@ -492,7 +514,7 @@ function NuovoScreening({
             placeholder="— scegli —"
             valore={pazienteId}
             opzioni={pazienti.map((p) => ({ valore: p.id, etichetta: `${p.cognome} ${p.nome}` }))}
-            onScegli={setPazienteId}
+            onScegli={(id) => void scegliPaziente(id)}
             cercabile
             segnaposto="Cerca per nome…"
             placeholderSceglibile={false}
@@ -503,8 +525,16 @@ function NuovoScreening({
           <MenuScelta
             placeholder="— scegli —"
             valore={protocolloId}
-            opzioni={protocolli.map((p) => ({ valore: p.id, etichetta: `${p.sport} · ${p.nome}` }))}
-            onScegli={setProtocolloId}
+            opzioni={[...protocolli]
+              .sort((a, b) => Number(consigliati.includes(b.id)) - Number(consigliati.includes(a.id)))
+              .map((p) => ({
+                valore: p.id,
+                etichetta: `${p.sport} · ${p.nome}${consigliati.includes(p.id) ? ' (consigliato)' : ''}`
+              }))}
+            onScegli={(id) => {
+              sceltoAMano.current = true
+              setProtocolloId(id)
+            }}
             cercabile
             segnaposto="Cerca per sport o nome…"
             placeholderSceglibile={false}

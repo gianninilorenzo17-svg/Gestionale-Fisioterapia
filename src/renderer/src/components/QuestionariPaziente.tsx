@@ -23,6 +23,8 @@ export default function QuestionariPaziente({
   const [storico, setStorico] = useState<CompilazioneRiepilogo[]>([])
   const [disponibili, setDisponibili] = useState<Questionario[]>([])
   const [categorie, setCategorie] = useState<CategoriaQuestionario[]>([])
+  // quelli consigliati per la patologia del paziente (Configurazione › Patologie e fasi)
+  const [consigliati, setConsigliati] = useState<number[]>([])
   // Cosa c'e' aperto: un questionario nuovo da compilare, oppure uno gia'
   // compilato aperto in lettura o in modifica.
   const [aperto, setAperto] = useState<
@@ -60,10 +62,13 @@ export default function QuestionariPaziente({
       setStorico(await window.api.compilazioni.list(paziente.id))
       setDisponibili(await window.api.questionari.list(false))
       setCategorie(await window.api.questionariCategorie.list())
+      setConsigliati(
+        paziente.patologia_id != null ? await window.api.patologie.questionari(paziente.patologia_id) : []
+      )
     } catch (e) {
       toastErrore(errMsg(e))
     }
-  }, [paziente.id])
+  }, [paziente.id, paziente.patologia_id])
 
   useEffect(() => {
     void load()
@@ -101,6 +106,13 @@ export default function QuestionariPaziente({
     } catch (e) {
       toastErrore(errMsg(e))
     }
+  }
+
+  const proposti = disponibili.filter((q) => consigliati.includes(q.id))
+  const compilaNuovo = (questionarioId: number): void => {
+    setScelta(false)
+    setCatScelta(null)
+    setAperto({ modo: 'nuovo', questionarioId })
   }
 
   return (
@@ -283,7 +295,19 @@ export default function QuestionariPaziente({
         >
             {catScelta == null ? (
               <>
-                <h3>Quale categoria?</h3>
+                {proposti.length > 0 && (
+                  <>
+                    <h3>Per «{paziente.patologia_nome}»</h3>
+                    <ul className="scelte-questionari consigliati">
+                      {proposti.map((q) => (
+                        <li key={q.id}>
+                          <button onClick={() => compilaNuovo(q.id)}>{q.nome}</button>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                <h3>{proposti.length > 0 ? 'Oppure scegli la categoria' : 'Quale categoria?'}</h3>
                 <ul className="scelte-questionari">
                   {categorie
                     .filter((c) => disponibili.some((q) => q.categoria_id === c.id))
@@ -305,15 +329,7 @@ export default function QuestionariPaziente({
                     .filter((q) => q.categoria_id === catScelta)
                     .map((q) => (
                       <li key={q.id}>
-                        <button
-                          onClick={() => {
-                            setScelta(false)
-                            setCatScelta(null)
-                            setAperto({ modo: 'nuovo', questionarioId: q.id })
-                          }}
-                        >
-                          {q.nome}
-                        </button>
+                        <button onClick={() => compilaNuovo(q.id)}>{q.nome}</button>
                       </li>
                     ))}
                 </ul>

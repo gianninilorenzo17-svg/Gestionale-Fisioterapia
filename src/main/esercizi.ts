@@ -44,7 +44,7 @@ export function elencoCategorie(): unknown[] {
   )
 }
 
-// Colonne esplicite: `e.*` trascinerebbe anche `immagine` in ogni elenco.
+// La foto sta in una tabella sua (esercizio_foto) e qui si dice solo se c'e'.
 export function elencoEsercizi(includiArchiviati: boolean): unknown[] {
   const db = getDb()
   // Le varianti si leggono tutte insieme e si distribuiscono: sono poche, e
@@ -68,7 +68,7 @@ export function elencoEsercizi(includiArchiviati: boolean): unknown[] {
               e.recupero_default, e.nota_tecnica, e.link, e.gambe, e.tipo, e.archiviato,
               c.nome AS categoria_nome, c.dosaggio_cluster, c.dosaggio_rir,
               (SELECT COUNT(*) FROM seduta_esercizi se WHERE se.esercizio_id = e.id) AS usi,
-              (e.immagine IS NOT NULL) AS ha_immagine
+              EXISTS (SELECT 1 FROM esercizio_foto f WHERE f.esercizio_id = e.id) AS ha_immagine
        FROM esercizi e JOIN categorie c ON c.id = e.categoria_id
        ${includiArchiviati ? '' : 'WHERE e.archiviato = 0'}
        ORDER BY e.nome`
@@ -274,7 +274,7 @@ export function leggiImmagine(id: number, variante?: string | null): string | nu
     .prepare(
       `SELECT COALESCE(
          (SELECT v.immagine FROM esercizio_varianti v WHERE v.esercizio_id = e.id AND v.nome = ?),
-         e.immagine) AS immagine
+         (SELECT f.immagine FROM esercizio_foto f WHERE f.esercizio_id = e.id)) AS immagine
        FROM esercizi e WHERE e.id = ?`
     )
     .get(variante ?? null, id) as { immagine: string | null } | undefined
@@ -298,5 +298,12 @@ function controllaImmagine(dataUrl: string | null): void {
 
 export function impostaImmagine(id: number, dataUrl: string | null): void {
   controllaImmagine(dataUrl)
-  getDb().prepare('UPDATE esercizi SET immagine = ? WHERE id = ?').run(dataUrl, id)
+  const db = getDb()
+  if (dataUrl == null) db.prepare('DELETE FROM esercizio_foto WHERE esercizio_id = ?').run(id)
+  else {
+    db.prepare(
+      `INSERT INTO esercizio_foto (esercizio_id, immagine) VALUES (?, ?)
+       ON CONFLICT (esercizio_id) DO UPDATE SET immagine = excluded.immagine`
+    ).run(id, dataUrl)
+  }
 }

@@ -87,8 +87,8 @@ export const questionari: ArgomentoGuida = {
       elementi: [
         {
           passi: [
-            'Apri il paziente: [[Pazienti > il paziente > Clinica > Questionari]] e premi **+**.',
-            'Scegli la categoria e il questionario.',
+            'Apri il paziente: [[Pazienti > il paziente > Clinica > Questionari]] e premi **Compila**.',
+            'Scegli la categoria e il questionario. In cima trovi quelli consigliati per la sua patologia, se li hai spuntati in [[Configurazione > Patologie e fasi > la patologia]].',
             'Rispondi a tutte le domande. **Salva** si attiva solo quando hai risposto a tutte.'
           ]
         },

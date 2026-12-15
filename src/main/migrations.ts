@@ -2020,6 +2020,37 @@ export const MIGRATIONS: string[] = [
   // 81: lo sport per cui un esercizio e' specifico, per ritrovarlo cercando.
   `
   ALTER TABLE esercizi ADD COLUMN sport TEXT;
+  `,
+  // 82 - le foto degli esercizi in una tabella loro. Dentro alla riga
+  //      dell'esercizio stavano prima di gambe, tipo e sport, e SQLite per
+  //      leggere quelle colonne doveva attraversare la foto intera: con un paio
+  //      di centinaia di foto (oltre la cache) l'elenco dei pazienti passava da
+  //      mezzo secondo a dieci. Le voci gia' nel cestino hanno ancora la colonna
+  //      di prima: le sistema ripristina() in cestino.ts.
+  `
+  CREATE TABLE esercizio_foto (
+    esercizio_id INTEGER PRIMARY KEY REFERENCES esercizi(id) ON DELETE CASCADE,
+    immagine TEXT NOT NULL
+  );
+  INSERT INTO esercizio_foto (esercizio_id, immagine)
+    SELECT id, immagine FROM esercizi WHERE immagine IS NOT NULL;
+  ALTER TABLE esercizi DROP COLUMN immagine;
+  `,
+  // 83 - i questionari e i protocolli di screening consigliati per una
+  //      patologia: si propongono per primi, non obbligano a niente.
+  `
+  CREATE TABLE patologia_questionari (
+    patologia_id INTEGER NOT NULL REFERENCES patologie(id) ON DELETE CASCADE,
+    questionario_id INTEGER NOT NULL REFERENCES questionari(id) ON DELETE CASCADE,
+    PRIMARY KEY (patologia_id, questionario_id)
+  );
+  CREATE INDEX idx_patologia_questionari_questionario ON patologia_questionari(questionario_id);
+  CREATE TABLE patologia_protocolli (
+    patologia_id INTEGER NOT NULL REFERENCES patologie(id) ON DELETE CASCADE,
+    protocollo_id INTEGER NOT NULL REFERENCES screening_protocolli(id) ON DELETE CASCADE,
+    PRIMARY KEY (patologia_id, protocollo_id)
+  );
+  CREATE INDEX idx_patologia_protocolli_protocollo ON patologia_protocolli(protocollo_id);
   `
 ]
 
@@ -2059,11 +2090,12 @@ export function runMigrations(
     })()
   }
 
-  // La 56 libera un quarto dello spazio dei referti: senza VACUUM il file resta
-  // grande uguale (le pagine liberate stanno dentro, vuote) e cosi' le copie.
+  // La 56 libera un quarto dello spazio dei referti e la 82 sposta le foto degli
+  // esercizi: senza VACUUM il file resta grande uguale, o di piu' (le pagine
+  // liberate stanno dentro, vuote), e cosi' le copie.
   // Si fa una volta, subito dopo. Se non riesce (poco spazio sul disco) non e'
   // un errore: l'archivio e' a posto, solo piu' grande del necessario.
-  if (current > 0 && current < 56) {
+  if (current > 0 && current < 82) {
     try {
       db.exec('VACUUM')
     } catch {

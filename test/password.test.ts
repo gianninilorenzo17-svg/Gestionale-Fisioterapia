@@ -111,7 +111,9 @@ test('Le chiavi della 0.5.5 passano ai parametri nuovi quando si usano, senza pe
   assert.equal(f.rk.kdf, undefined, 'ora tutte le chiavi hanno i parametri nuovi')
   assert.equal(loginAuth(p, 'terza password lunga'), dek.toString('hex'))
   assert.equal(recoverAuth(p, rk, 'quarta password lunga'), dek.toString('hex'))
-})
+  // una decina di derivazioni lente apposta: con le altre prove in corso insieme
+  // su un computer normale superano i 30 secondi soliti
+}, 120_000)
 
 test('Cambiare password o domanda su un file della 0.5.5 lo porta ai parametri nuovi', () => {
   const p = join(dir, 'vecchio-2.json')

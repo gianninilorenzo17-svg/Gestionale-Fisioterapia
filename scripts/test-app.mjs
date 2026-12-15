@@ -1,10 +1,8 @@
-// Prove automatiche senza la trappola del modulo nativo.
+// Le prove automatiche dentro al runtime dell'app.
 //
-// Il modulo SQLite e' compilato per l'ABI di Electron (serve all'app). Eseguire
-// le prove con Node vorrebbe dire ricompilarlo avanti e indietro, e non e'
-// nemmeno possibile mentre l'app e' aperta, perche' tiene il file bloccato.
-// Qui Vitest gira dentro il runtime di Electron avviato come Node: stessa ABI
-// dell'app, nessuna ricompilazione. Gli argomenti passano a Vitest, per esempio
+// Vitest gira dentro Electron avviato come Node: stesso motore, stessa
+// crittografia e stesso modulo SQLite del programma vero. Funziona anche con
+// l'app aperta. Gli argomenti passano a Vitest, per esempio
 //   npm test -- cestino        (solo i file che contengono "cestino")
 //   npm test -- --watch        (riparte a ogni modifica)
 import { spawnSync } from 'node:child_process'

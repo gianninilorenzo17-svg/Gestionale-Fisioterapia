@@ -20,10 +20,8 @@ jobs:
       - run: npm ci
       - name: Typecheck
         run: npm run typecheck
-      - name: Prove automatiche (modulo nativo con ABI Node)
-        run: |
-          npm rebuild better-sqlite3-multiple-ciphers
-          npm run test:node
+      - name: Prove automatiche (con Node)
+        run: npm run test:node
       - name: Build
         run: npm run build
 

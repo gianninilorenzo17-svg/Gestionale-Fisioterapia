@@ -715,22 +715,26 @@ export default function SedutaBuilder({
       />
 
       {/* Da qui in giu' gli esercizi: un titolo li separa dal diario sopra. */}
-      <div className="titolo-esercizi">
-        <Dumbbell size={18} />
-        Esercizi
+      {/* Il titolo e la dose stanno sulla stessa riga: la dose e' una riga
+          sola, subito sopra gli esercizi. */}
+      <div className="barra-esercizi">
+        <div className="titolo-esercizi">
+          <Dumbbell size={18} />
+          Esercizi
+        </div>
+        {!alCampo && (
+          <div className="barra-esercizi-dose">
+            <RigaDose
+              modello={modello}
+              conto={dose.conto}
+              altre={settimana.altre}
+              righe={dose.righe}
+              senza={dose.senza}
+              categorie={contesto.categorie}
+            />
+          </div>
+        )}
       </div>
-
-      {/* La dose: una riga sola, subito sopra gli esercizi. */}
-      {!alCampo && (
-        <RigaDose
-          modello={modello}
-          conto={dose.conto}
-          altre={settimana.altre}
-          righe={dose.righe}
-          senza={dose.senza}
-          categorie={contesto.categorie}
-        />
-      )}
 
       {sezioni.length === 0 && (
         <section className="card">
