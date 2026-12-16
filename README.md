@@ -64,6 +64,13 @@ supera con *Ulteriori informazioni → Esegui comunque*.
 Le versioni vere dell'app sono quelle di `package.json` e dei tag `vX.Y.Z`: le sezioni «giro di
 feedback» qui sopra sono precedenti e usavano una numerazione propria.
 
+### v0.5.39
+
+- Foto degli esercizi tutte della stessa forma: si ritagliano quando si scelgono, e in Libreria un avviso elenca quelle da sistemare
+- Seduta: «Mono/Bipodalico» dopo il nome, icone di foto e video in coda al nome, variante staccata dal titolo
+- Seduta: la ricerca degli esercizi funziona anche con una lettera sola (per esempio «Y»)
+- Scheda del paziente: le note stanno in una casella grigia, uguale con e senza foto; nell'anteprima non c'è più il bordo che la univa agli esercizi
+
 ### v0.5.38
 
 - Foto degli esercizi in una tabella a parte: l'elenco pazienti resta veloce anche con centinaia di foto

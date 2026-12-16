@@ -360,6 +360,8 @@ export function generaHtml(
   /* Le note si scrivono come le ha scritte il fisioterapista: a capo e spazi restano. */
   .note { margin: 10px 0 0; background: #f5f6f8; padding: 8px 10px; border-radius: 4px;
           white-space: pre-wrap; }
+  /* Solo nell'anteprima a schermo: i riquadri non toccano i bordi della finestrella. */
+  @media screen { body { padding: 12px; } }
   /* Scheda con le immagini: la stessa carta della scheda normale, con la foto a
      sinistra. Il riquadro e' sempre della stessa misura e la foto ci sta dentro
      intera (ritagliata perdeva pezzi di esercizio). Dove la foto manca non resta

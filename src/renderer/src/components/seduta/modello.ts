@@ -399,6 +399,16 @@ export function daProporre(
   const ricerca = testoRicerca.trim().toLowerCase()
   const presenti = new Set(s.righe.map((r) => r.esercizio_id))
   const nomeCategoria = (cid: number): string => categorie.find((c) => c.id === cid)?.nome ?? '?'
+  // Una lettera sola e' gia' una ricerca (la «Y», la «T»): si guardano le parole
+  // dei nomi, prima quelle che sono proprio la lettera.
+  if (ricerca.length === 1) {
+    const parole = (e: EsercizioConCategoria): string[] =>
+      `${e.nome} ${e.nome_alternativo ?? ''}`.toLowerCase().split(/[^\p{L}\p{N}]+/u)
+    const liberi = libreria.filter((e) => !presenti.has(e.id))
+    const intera = liberi.filter((e) => parole(e).includes(ricerca))
+    const iniziale = liberi.filter((e) => !intera.includes(e) && parole(e).some((p) => p.startsWith(ricerca)))
+    return [...intera, ...iniziale.slice(0, 12)]
+  }
   if (ricerca.length >= 2) {
     const liberi = libreria.filter((e) => !presenti.has(e.id))
     const delloSport = liberi

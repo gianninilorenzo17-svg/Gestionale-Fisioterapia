@@ -161,8 +161,8 @@ export default function SchedaPaziente({ sedutaId }: { sedutaId: number }): Reac
       )}
 
       {dati.note && (
-        <section>
-          <h2>Note</h2>
+        <section className="note-scheda">
+          <strong>Note della seduta:</strong>
           <p className="nota-seduta">{dati.note}</p>
         </section>
       )}

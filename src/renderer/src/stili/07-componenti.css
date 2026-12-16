@@ -249,7 +249,7 @@
 .anteprima-frame {
   width: 100%;
   height: 62vh;
-  border: 1px solid var(--border);
+  border: none;
   border-radius: var(--radius-sm);
   background: #fff;
 }
@@ -305,3 +305,13 @@
 .stato-vuoto button {
   margin-top: 8px;
 }
+
+/* L'avviso delle foto da ritagliare, in Libreria */
+.avviso-foto { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 8px 12px;
+               background: var(--accent-soft); border-radius: var(--radius-sm); }
+.avviso-foto svg { flex: none; }
+.avviso-foto span { flex: 1; }
+.elenco-foto { list-style: none; margin: 0 0 12px; padding: 0; max-height: calc(100vh - 260px); overflow-y: auto; }
+.elenco-foto li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0;
+                  border-bottom: 1px solid var(--border); }
+.elenco-foto button { flex: none; }

@@ -637,7 +637,22 @@
   }
 }
 
+/* La nota in fondo alla scheda: la stessa casella grigia della scheda con le
+   foto, staccata dalle sezioni. */
+.note-scheda {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: color-mix(in srgb, #667799 7%, var(--surface));
+  color: var(--text);
+}
+
+.note-scheda strong {
+  font-size: 14px;
+}
+
 .nota-seduta {
+  margin: 2px 0 0;
   font-size: 14px;
   white-space: pre-wrap;
 }

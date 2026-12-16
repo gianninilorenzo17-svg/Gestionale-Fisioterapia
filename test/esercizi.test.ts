@@ -14,6 +14,7 @@ import {
   eliminaEsercizio,
   impostaCluster,
   immaginiVarianti,
+  elencoFotoDaSistemare,
   impostaImmagine,
   impostaPadre,
   impostaRir,
@@ -297,4 +298,23 @@ test('Lo sport: si salva ripulito, si trova cercando, resta se non lo si passa e
   aggiornaEsercizio(id, esercizio(cat, 'Salto a muro', { sport: ' , ' }))
   assert.equal(riga().sport, null)
   assert.deepEqual(elencoSport(null), [])
+})
+
+// Un PNG finto: basta l'intestazione, con larghezza e altezza.
+function png(larghezza: number, altezza: number): string {
+  const b = Buffer.alloc(24)
+  b.write('\x89PNG\r\n\x1a\n', 0, 'latin1')
+  b.writeUInt32BE(larghezza, 16)
+  b.writeUInt32BE(altezza, 20)
+  return `data:image/png;base64,${b.toString('base64')}`
+}
+
+test('Le foto non 4:3 risultano da sistemare, finche\' non si ritagliano', () => {
+  const id = creaEsercizio(esercizio(creaCategoria('Cat foto'), 'Foto storta', { varianti: [{ id: null, nome: 'larga', immagine: png(600, 300) }] }))
+  impostaImmagine(id, png(640, 640))
+  const mie = () => elencoFotoDaSistemare().filter((f) => f.esercizio_id === id)
+  assert.deepEqual(mie().map((f) => f.variante), [null, 'larga'])
+  impostaImmagine(id, png(960, 720))
+  impostaImmagine(id, png(400, 300), mie()[0].variante_id)
+  assert.deepEqual(mie(), [])
 })

@@ -160,6 +160,7 @@ import {
   impostaRir,
   leggiImmagine,
   immaginiVarianti,
+  elencoFotoDaSistemare,
   rinominaCategoria
 } from './esercizi'
 import {
@@ -952,7 +953,10 @@ export function registerIpc(): void {
   handle('esercizi:immagine', (id: number, variante?: string | null) => leggiImmagine(id, variante))
   handle('esercizi:immaginiVarianti', (id: number) => immaginiVarianti(id))
 
-  handle('esercizi:setImmagine', (id: number, dataUrl: string | null) => impostaImmagine(id, dataUrl))
+  handle('esercizi:setImmagine', (id: number, dataUrl: string | null, varianteId?: number | null) =>
+    impostaImmagine(id, dataUrl, varianteId)
+  )
+  handle('esercizi:fotoDaSistemare', () => elencoFotoDaSistemare())
 
   handle('scegliImmagine', async () => {
     const { canceled, filePaths } = await dialog.showOpenDialog({

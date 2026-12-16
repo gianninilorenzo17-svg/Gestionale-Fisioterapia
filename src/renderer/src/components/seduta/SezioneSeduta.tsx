@@ -324,31 +324,31 @@ function ElencoProposte({
           <span className="item-nome item-nome-corto">
             <span className="item-nome-testo" title={e.nome.length > 38 ? e.nome : undefined}>
               {e.nome.length > 38 ? `${e.nome.slice(0, 37).trimEnd()}…` : e.nome}
+              {e.link && (
+                <button
+                  className="icona-esercizio"
+                  title="Apri video"
+                  onClick={(ev) => {
+                    ev.stopPropagation()
+                    window.api.apriLink(e.link!).catch((err) => toastErrore(errMsg(err)))
+                  }}
+                >
+                  <Video size={16} />
+                </button>
+              )}
+              {e.ha_immagine === 1 && (
+                <button
+                  className="icona-esercizio"
+                  title="Vedi immagine"
+                  onClick={(ev) => {
+                    ev.stopPropagation()
+                    onImmagine({ id: e.id, nome: e.nome })
+                  }}
+                >
+                  <ImageIcon size={16} />
+                </button>
+              )}
             </span>
-            {e.link && (
-              <button
-                className="icona-esercizio"
-                title="Apri video"
-                onClick={(ev) => {
-                  ev.stopPropagation()
-                  window.api.apriLink(e.link!).catch((err) => toastErrore(errMsg(err)))
-                }}
-              >
-                <Video size={16} />
-              </button>
-            )}
-            {e.ha_immagine === 1 && (
-              <button
-                className="icona-esercizio"
-                title="Vedi immagine"
-                onClick={(ev) => {
-                  ev.stopPropagation()
-                  onImmagine({ id: e.id, nome: e.nome })
-                }}
-              >
-                <ImageIcon size={16} />
-              </button>
-            )}
           </span>
           <span className="default-hint">
             {[

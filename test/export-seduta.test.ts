@@ -62,9 +62,9 @@ test('Il monopodalico si legge accanto al nome, solo dove e\' segnato', async ()
     }
   ]
   // accanto al nome, in un colore suo, abbreviabile
-  assert.ok(generaHtml(pazExport, sedute).includes('<span class="nome">Squat</span><span class="gambe-es"><span class="pieno">Monopodalico</span><span class="ab">Mono</span></span>'))
+  assert.ok(generaHtml(pazExport, sedute).includes('<span class="nome">Squat<span class="gambe-es"><span class="pieno">Monopodalico</span><span class="ab">Mono</span></span></span>'))
   assert.equal(generaHtml(pazExport, sedute).split('class="gambe-es"').length - 1, 1, 'solo l\'esercizio segnato')
-  assert.ok(generaHtml(pazExport, sedute, true).includes('<span class="nome">Squat</span><span class="gambe-es">'))
+  assert.ok(generaHtml(pazExport, sedute, true).includes('<span class="nome">Squat<span class="gambe-es">'))
   const { default: JSZip } = await import('jszip')
   const zip = await JSZip.loadAsync(await generaDocx(pazExport, sedute))
   assert.ok((await zip.file('word/document.xml')!.async('string')).includes('Squat monopodalico'))

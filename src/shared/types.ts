@@ -85,6 +85,14 @@ export interface Esercizio {
 // Una variante di un esercizio ("con conteggio all'indietro"). Un esercizio ne
 // ha zero, e quasi tutti restano cosi': solo dove ce ne sono, in seduta compare
 // il menu per sceglierla. Stanno in ordine, dalla piu' facile alla piu' difficile.
+// Una foto da ritagliare: dell'esercizio (variante null) o di una sua variante.
+export interface FotoDaSistemare {
+  esercizio_id: number
+  variante_id: number | null
+  nome: string
+  variante: string | null
+}
+
 export interface VarianteEsercizio {
   id: number
   nome: string

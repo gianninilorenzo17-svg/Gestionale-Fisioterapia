@@ -93,6 +93,17 @@ export const esercizi: ArgomentoGuida = {
       ]
     },
     {
+      titolo: 'Le foto tutte della stessa misura',
+      elementi: [
+        {
+          punti: [
+            'Quando scegli una foto si apre il ritaglio, con la forma del riquadro delle schede: trascinala e usa lo zoom. **Foto intera** la tiene tutta, con il bianco intorno; **Riempi il riquadro** la ritaglia.',
+            'Se in [[Configurazione > Libreria esercizi > Esercizi]] compare l’avviso **foto da ritagliare**, premi **Vedi quali** e poi **Ritaglia** accanto a ognuna.'
+          ]
+        }
+      ]
+    },
+    {
       titolo: 'Da ricordare',
       elementi: [
         {

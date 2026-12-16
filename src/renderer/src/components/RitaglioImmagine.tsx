@@ -1,16 +1,18 @@
 import { useRef, useState } from 'react'
 import Modale from './Modale'
+import { FOTO_ALTEZZA, FOTO_LARGHEZZA } from '../../../shared/foto'
 
-// Ritaglio quadrato stile "foto profilo": l'immagine copre sempre tutta la
-// cornice (come un cover), si trascina per scegliere l'inquadratura e uno
-// slider zooma senza mai lasciare bordi vuoti. Alla conferma si disegna solo
-// la porzione visibile su un canvas a risoluzione fissa.
-const CORNICE = 320 // misura della cornice a schermo, in pixel CSS
-const ESPORTA = 640 // lato del quadrato esportato
+// Ritaglio con la forma del riquadro delle schede (4:3): si trascina per
+// scegliere l'inquadratura e uno slider zooma, fino a vedere la foto intera
+// (con il bianco intorno). Alla conferma si disegna quello che si vede su un
+// canvas a risoluzione fissa.
+const LARGA = 400 // misura della cornice a schermo, in pixel CSS
+const ALTA = (LARGA * FOTO_ALTEZZA) / FOTO_LARGHEZZA
 const ZOOM_MAX = 4
 
 interface Props {
   src: string
+  titolo?: string
   onConferma: (dataUrlRitagliata: string) => void
   onAnnulla: () => void
   // Cliccando fuori dal riquadro si annulla il ritaglio, ma non ci si ferma
@@ -23,6 +25,7 @@ interface Props {
 
 export default function RitaglioImmagine({
   src,
+  titolo,
   onConferma,
   onAnnulla,
   onCliccaFuori
@@ -46,8 +49,8 @@ export default function RitaglioImmagine({
     : { w: 0, h: 0 }
   const largo = naturale.w * scala
   const alto = naturale.h * scala
-  const maxX = Math.max(0, (largo - CORNICE) / 2)
-  const maxY = Math.max(0, (alto - CORNICE) / 2)
+  const maxX = Math.max(0, (largo - LARGA) / 2)
+  const maxY = Math.max(0, (alto - ALTA) / 2)
 
   const limita = (o: { x: number; y: number }, mx = maxX, my = maxY): { x: number; y: number } => ({
     x: Math.min(mx, Math.max(-mx, o.x)),
@@ -57,10 +60,10 @@ export default function RitaglioImmagine({
   const alCaricamento = (): void => {
     const img = imgRef.current
     if (!img) return
-    const base = Math.max(CORNICE / img.naturalWidth, CORNICE / img.naturalHeight)
+    const base = Math.max(LARGA / img.naturalWidth, ALTA / img.naturalHeight)
     setScalaBase(base)
     // lo zoom che fa stare l'immagine intera nella cornice (con i bordi vuoti)
-    setZoomMin(Math.min(CORNICE / img.naturalWidth, CORNICE / img.naturalHeight) / base)
+    setZoomMin(Math.min(LARGA / img.naturalWidth, ALTA / img.naturalHeight) / base)
     setZoom(1)
     setOffset({ x: 0, y: 0 })
     setPronta(true)
@@ -70,8 +73,8 @@ export default function RitaglioImmagine({
     const nuovoZoom = Math.min(ZOOM_MAX, Math.max(zoomMin, valore))
     setZoom(nuovoZoom)
     const nuovaScala = scalaBase * nuovoZoom
-    const nmx = Math.max(0, (naturale.w * nuovaScala - CORNICE) / 2)
-    const nmy = Math.max(0, (naturale.h * nuovaScala - CORNICE) / 2)
+    const nmx = Math.max(0, (naturale.w * nuovaScala - LARGA) / 2)
+    const nmy = Math.max(0, (naturale.h * nuovaScala - ALTA) / 2)
     setOffset((o) => limita(o, nmx, nmy))
   }
 
@@ -94,23 +97,21 @@ export default function RitaglioImmagine({
   const conferma = (): void => {
     const img = imgRef.current
     if (!img || !pronta) return
-    // Punto dell'immagine sorgente che cade al centro della cornice, e lato
-    // (in pixel sorgente) del quadrato inquadrato: vedi calcolo in cima al file.
     // Si disegna l'immagine com'e' nella cornice, in scala: se e' rimpicciolita
     // restano i bordi bianchi che si vedono a schermo.
-    const k = ESPORTA / CORNICE
+    const k = FOTO_LARGHEZZA / LARGA
     const canvas = document.createElement('canvas')
-    canvas.width = ESPORTA
-    canvas.height = ESPORTA
+    canvas.width = FOTO_LARGHEZZA
+    canvas.height = FOTO_ALTEZZA
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     ctx.fillStyle = '#fff'
-    ctx.fillRect(0, 0, ESPORTA, ESPORTA)
+    ctx.fillRect(0, 0, FOTO_LARGHEZZA, FOTO_ALTEZZA)
     ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(
       img,
-      (CORNICE / 2 + offset.x - largo / 2) * k,
-      (CORNICE / 2 + offset.y - alto / 2) * k,
+      (LARGA / 2 + offset.x - largo / 2) * k,
+      (ALTA / 2 + offset.y - alto / 2) * k,
       largo * k,
       alto * k
     )
@@ -129,14 +130,14 @@ export default function RitaglioImmagine({
 
   return (
     <Modale onConferma={annullaECascata}>
-        <h3>Ritaglia la foto</h3>
+        <h3>{titolo ?? 'Ritaglia la foto'}</h3>
         <p className="modal-testo">
           Trascina la foto per inquadrarla e usa il cursore (o la rotellina) per lo zoom. Se è troppo
           grande, rimpicciolisci fino a vederla intera: ai lati resta il bianco.
         </p>
         <div
           className="ritaglio-cornice"
-          style={{ width: CORNICE, height: CORNICE, background: '#fff' }}
+          style={{ width: LARGA, height: ALTA, background: '#fff' }}
           onWheel={(e) => cambiaZoom(zoom * (e.deltaY > 0 ? 0.93 : 1 / 0.93))}
           onPointerDown={alPuntatoreGiu}
           onPointerMove={alPuntatoreMuovi}
@@ -174,7 +175,7 @@ export default function RitaglioImmagine({
             Foto intera
           </button>
           <button disabled={!pronta} onClick={() => cambiaZoom(1)}>
-            Riempi il quadrato
+            Riempi il riquadro
           </button>
         </div>
         <div className="modal-actions">

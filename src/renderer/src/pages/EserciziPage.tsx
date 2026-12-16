@@ -16,7 +16,7 @@ import {
   Trash2,
   Video
 } from 'lucide-react'
-import type { Categoria, EsercizioConCategoria, EsercizioInput, VarianteInput } from '../../../shared/types'
+import type { Categoria, EsercizioConCategoria, EsercizioInput, VarianteInput, FotoDaSistemare as FotoDaRitagliare } from '../../../shared/types'
 import { toastErrore } from '../components/Toast'
 import { chiedi } from '../components/Conferma'
 import CategorieEsercizi from '../components/CategorieEsercizi'
@@ -29,6 +29,7 @@ import MiniaturaEsercizio, { dimenticaMiniature } from '../components/MiniaturaE
 import ImmagineEsercizio from '../components/ImmagineEsercizio'
 import RitaglioImmagine from '../components/RitaglioImmagine'
 import Modale from '../components/Modale'
+import FotoDaSistemare from '../components/FotoDaSistemare'
 import MenuAltro from '../components/MenuAltro'
 import { errMsg } from '../lib'
 import { daPrecarico, preparaLibreria, ricorda, type VistaLibreria } from '../precarico'
@@ -154,6 +155,7 @@ export default function EserciziPage(): React.JSX.Element {
   }
 
   const [form, setForm] = useState<FormState | null>(null)
+  const [daSistemare, setDaSistemare] = useState<FotoDaRitagliare[]>([])
   const [immagineAperta, setImmagineAperta] = useState<EsercizioConCategoria | null>(null)
   // L'immagine (appena scelta da file, o gia' presente nell'esercizio) in
   // attesa di essere ritagliata: null quando la finestra di ritaglio e' chiusa.
@@ -163,6 +165,7 @@ export default function EserciziPage(): React.JSX.Element {
   const load = async (archiviati = mostraArchiviati): Promise<void> => {
     const lista = await window.api.esercizi.list(archiviati)
     setEsercizi(archiviati ? lista : ricorda<EsercizioConCategoria[]>('esercizi')(lista))
+    setDaSistemare(await window.api.esercizi.fotoDaSistemare())
   }
 
   const loadCategorie = (): Promise<void> => window.api.categorie.list().then(ricorda('categorie')).then(setCategorie)
@@ -596,6 +599,15 @@ export default function EserciziPage(): React.JSX.Element {
       ) : vista === 'dosi' ? (
         <DosiLibreria />
       ) : (
+        <>
+        <FotoDaSistemare
+          elenco={daSistemare}
+          onSistemata={async () => {
+            dimenticaMiniature()
+            setVersioneFoto((n) => n + 1)
+            await load()
+          }}
+        />
         <CategorieEsercizi
           tornaAllInizio={giroCategorie}
           esercizi={esercizi}
@@ -617,6 +629,7 @@ export default function EserciziPage(): React.JSX.Element {
             await load()
           }}
         />
+        </>
       )}
 
       {form && (

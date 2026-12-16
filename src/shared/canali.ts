@@ -18,6 +18,7 @@ import type {
   LatoPedana
 } from './pedana'
 import type {
+  FotoDaSistemare,
   DatiStep,
   EsitoProgressione,
   Progressione,
@@ -296,7 +297,9 @@ export interface Canali {
   // L'immagine viaggia a parte: e' pesante e serve solo quando la si guarda.
   'esercizi:immagine': (id: number, variante?: string | null) => string | null
   'esercizi:immaginiVarianti': (esercizioId: number) => { id: number; immagine: string }[]
-  'esercizi:setImmagine': (id: number, dataUrl: string | null) => void
+  // Con varianteId la foto e' quella della variante.
+  'esercizi:setImmagine': (id: number, dataUrl: string | null, varianteId?: number | null) => void
+  'esercizi:fotoDaSistemare': () => FotoDaSistemare[]
   'pazienti:list': () => PazienteDettaglio[]
   'pazienti:create': (data: PazienteCreateInput) => number
   'pazienti:update': (id: number, data: PazienteInput) => void
@@ -779,7 +782,8 @@ export const MAPPA_API = {
     remove: 'esercizi:delete',
     immagine: 'esercizi:immagine',
     immaginiVarianti: 'esercizi:immaginiVarianti',
-    setImmagine: 'esercizi:setImmagine'
+    setImmagine: 'esercizi:setImmagine',
+    fotoDaSistemare: 'esercizi:fotoDaSistemare'
   },
   pazienti: {
     list: 'pazienti:list',

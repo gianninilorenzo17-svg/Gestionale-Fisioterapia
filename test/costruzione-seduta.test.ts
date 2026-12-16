@@ -184,6 +184,9 @@ test('Proposte: le categorie della sezione con le loro sottocategorie; cercando,
   // cercando si trova in tutta la libreria, anche per categoria
   assert.deepEqual(daProporre(sezione, 'core', template, categorie, libreria).map((e) => e.nome), ['Plank'])
   assert.deepEqual(daProporre(sezione, 'PLA', template, categorie, libreria).map((e) => e.nome), ['Plank'])
+  // una lettera sola: le parole che iniziano cosi', prima quella che e' la lettera
+  const conY = [esercizio(60, 'Yoga', 20, 'Core'), esercizio(61, 'Rinforzo a Y', 20, 'Core'), plank]
+  assert.deepEqual(daProporre(sezione, 'y', template, categorie, conY).map((e) => e.nome), ['Rinforzo a Y', 'Yoga'])
   // una sezione aggiunta a mano non ha proposte, ma la ricerca funziona
   const libera = { sezione_id: null, nome: 'Extra', righe: [] }
   assert.deepEqual(daProporre(libera, '', template, categorie, libreria), [])

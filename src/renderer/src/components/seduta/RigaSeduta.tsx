@@ -74,7 +74,7 @@ function RigaSeduta({
   const mono = r.monopodalico === 1
   // La barretta a sinistra: il colore e' la voce in cui finisce la riga, e il
   // clic apre le eccezioni. Un esercizio al volo non ha un tipo: parte da "Non
-  // conta", e in cosa conta si sceglie anche dal menu accanto al nome.
+  // conta".
   const conBarra = dose
   const alVolo = r.esercizio_id == null
   const tipo = r.tipo ?? tipoLibreria
@@ -115,71 +115,49 @@ function RigaSeduta({
       <div className="riga-principale">
       <div className="riga-testata">
         <span className="item-nome item-nome-corto">
-          {/* Solo sugli esercizi che in libreria si fanno "a scelta" a una o due
-              gambe (o su una riga gia' segnata): il testo e' la modalita' in
-              corso, "Bipodalico" (grigio) o "Monopodalico" (acceso); il clic passa
-              all'altra. Sulla scheda si scrive solo "monopodalico". */}
-          {(gambe === 'scelta' || mono) && (
-            <button
-              className={`btn-monopodalico${mono ? ' acceso' : ''}`}
-              aria-pressed={mono}
-              title={mono ? 'Monopodalico: clic per passare a bipodalico' : 'Bipodalico: clic per passare a monopodalico'}
-              onClick={() => invia({ tipo: 'monopodalico', sez, riga: indice, valore: !mono })}
-            >
-              {mono ? 'Monopodalico' : 'Bipodalico'}
-            </button>
-          )}
           <span className="item-nome-testo" title={r.nome}>
             {r.nome}
+            {/* Solo sugli esercizi che in libreria si fanno "a scelta" a una o due
+                gambe (o su una riga gia' segnata): il testo e' la modalita' in
+                corso, "Bipodalico" (grigio) o "Monopodalico" (acceso); il clic passa
+                all'altra. Sulla scheda si scrive solo "monopodalico". */}
+            {(gambe === 'scelta' || mono) && (
+              <button
+                className={`btn-monopodalico${mono ? ' acceso' : ''}`}
+                aria-pressed={mono}
+                title={mono ? 'Monopodalico: clic per passare a bipodalico' : 'Bipodalico: clic per passare a monopodalico'}
+                onClick={() => invia({ tipo: 'monopodalico', sez, riga: indice, valore: !mono })}
+              >
+                {mono ? 'Monopodalico' : 'Bipodalico'}
+              </button>
+            )}
+            {r.link && (
+              <button
+                className="icona-esercizio"
+                title="Apri video"
+                onClick={() => window.api.apriLink(r.link!).catch((err) => toastErrore(errMsg(err)))}
+              >
+                <Video size={16} />
+              </button>
+            )}
+            {/* Il pulsante compare solo con ha_immagine === 1, cosa vera solo per
+                un esercizio di libreria: qui esercizio_id c'e' sempre. */}
+            {/* La foto della variante scelta vale anche dove l'esercizio non ne ha. */}
+            {(r.ha_immagine === 1 || varianti.some((v) => v.nome === r.variante && v.ha_immagine === 1)) && (
+              <button
+                className="icona-esercizio"
+                title="Vedi immagine"
+                onClick={() => onImmagine({ id: r.esercizio_id!, nome: r.nome, variante: r.variante })}
+              >
+                <ImageIcon size={16} />
+              </button>
+            )}
           </span>
-          {r.link && (
-            <button
-              className="icona-esercizio"
-              title="Apri video"
-              onClick={() => window.api.apriLink(r.link!).catch((err) => toastErrore(errMsg(err)))}
-            >
-              <Video size={16} />
-            </button>
-          )}
-          {/* Il pulsante compare solo con ha_immagine === 1, cosa vera solo per
-              un esercizio di libreria: qui esercizio_id c'e' sempre. */}
-          {/* La foto della variante scelta vale anche dove l'esercizio non ne ha. */}
-          {(r.ha_immagine === 1 || varianti.some((v) => v.nome === r.variante && v.ha_immagine === 1)) && (
-            <button
-              className="icona-esercizio"
-              title="Vedi immagine"
-              onClick={() => onImmagine({ id: r.esercizio_id!, nome: r.nome, variante: r.variante })}
-            >
-              <ImageIcon size={16} />
-            </button>
-          )}
         </span>
-        {/* Sotto al nome, sulla stessa riga: «in cosa conta» e la variante. La
-            modalita' (mono/bipodalico) sta davanti al nome. */}
-        {(alVolo && dose) || varianti.length > 0 || r.variante ? (
+        {/* Sotto al nome la variante. La modalita' (mono/bipodalico) sta dopo
+            il nome; «in cosa conta» si sceglie dalla barretta a sinistra. */}
+        {varianti.length > 0 || r.variante ? (
         <div className="testata-opzioni">
-        {alVolo && dose && (
-          <Tendina
-            className={`select-variante select-conta${r.conta ? ' con-variante' : ''}`}
-            title={`In cosa conta ${r.nome}`}
-            value={r.conta ?? ''}
-            onChange={(e) =>
-              invia({
-                tipo: 'conta',
-                sez,
-                riga: indice,
-                conta: e.target.value === '' ? null : (e.target.value as Conta)
-              })
-            }
-          >
-            <option value="">Non conta</option>
-            {VOCI.map((v) => (
-              <option key={v.voce} value={v.voce}>
-                {v.breve}
-              </option>
-            ))}
-          </Tendina>
-        )}
         {/* Il menu compare solo sugli esercizi che hanno delle varianti (o su una
             riga che ne ha gia' una, anche se poi e' stata tolta dalla libreria):
             per tutti gli altri la riga e' quella di sempre. Sceglie "normale"

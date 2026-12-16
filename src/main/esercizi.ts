@@ -2,6 +2,8 @@
 // (modello: sedute.ts). Il codice e' quello che stava nei canali di ipc.ts,
 // spostato com'era; la scelta del file dell'immagine (che apre un dialogo) resta
 // in ipc.ts.
+import { fotoDaSistemare } from '../shared/foto'
+import type { FotoDaSistemare } from '../shared/types'
 import { getDb } from './db'
 import { eliminaConCestino, nomeDi } from './cestino'
 import { validaImmagine, validaLink } from './validazione'
@@ -296,9 +298,35 @@ function controllaImmagine(dataUrl: string | null): void {
   validaImmagine(dataUrl)
 }
 
-export function impostaImmagine(id: number, dataUrl: string | null): void {
+// Le foto (di esercizi e varianti) che non hanno la forma del riquadro delle
+// schede: la Libreria le elenca perche' si ritaglino. Gli archiviati no.
+export function elencoFotoDaSistemare(): FotoDaSistemare[] {
+  const righe = getDb()
+    .prepare(
+      `SELECT e.id AS esercizio_id, NULL AS variante_id, e.nome, NULL AS variante, f.immagine
+       FROM esercizi e JOIN esercizio_foto f ON f.esercizio_id = e.id
+       WHERE e.archiviato = 0
+       UNION ALL
+       SELECT e.id, v.id, e.nome, v.nome, v.immagine
+       FROM esercizi e JOIN esercizio_varianti v ON v.esercizio_id = e.id
+       WHERE e.archiviato = 0 AND v.immagine IS NOT NULL
+       ORDER BY 3 COLLATE NOCASE, 2`
+    )
+    .iterate() as IterableIterator<FotoDaSistemare & { immagine: string }>
+  const elenco: FotoDaSistemare[] = []
+  for (const { immagine, ...riga } of righe) {
+    if (fotoDaSistemare(immagine)) elenco.push(riga)
+  }
+  return elenco
+}
+
+export function impostaImmagine(id: number, dataUrl: string | null, varianteId?: number | null): void {
   controllaImmagine(dataUrl)
   const db = getDb()
+  if (varianteId != null) {
+    db.prepare('UPDATE esercizio_varianti SET immagine = ? WHERE id = ? AND esercizio_id = ?').run(dataUrl, varianteId, id)
+    return
+  }
   if (dataUrl == null) db.prepare('DELETE FROM esercizio_foto WHERE esercizio_id = ?').run(id)
   else {
     db.prepare(
