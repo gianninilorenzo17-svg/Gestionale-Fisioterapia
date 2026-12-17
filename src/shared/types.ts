@@ -1134,6 +1134,7 @@ export type GruppoTest =
   | 'provocazione'
   | 'forza'
   | 'legamentosa'
+  | 'integrita'
   | 'flessibilita'
   | 'neurologico'
   | 'altri'

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Tema } from '../../../shared/temi'
 import type { Profilo } from '../../../shared/types'
+import { useBarraAScomparsa } from '../barra-a-scomparsa'
 import { precaricaImpostazioni } from '../precarico'
 import { SchedaDati } from './impostazioni/SchedaDati'
 import { SchedaProfilo } from './impostazioni/SchedaProfilo'
@@ -78,12 +79,15 @@ export default function ImpostazioniPage({
     if (schedaRichiesta) setScheda(schedaRichiesta.scheda)
   }, [schedaRichiesta])
 
+  const fasciaTab = useRef<HTMLDivElement>(null)
+  useBarraAScomparsa(fasciaTab)
+
   return (
     <div className="page">
       <header className="page-header">
         <h2>Impostazioni</h2>
       </header>
-      <div className="config-tabs config-tabs-top">
+      <div ref={fasciaTab} className="config-tabs config-tabs-top">
         {SCHEDE.map((t) => (
           <button
             key={t.key}

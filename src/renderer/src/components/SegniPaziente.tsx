@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Check, Plus, Trash2, X } from 'lucide-react'
 import type { AndamentoSegno, PazienteDettaglio } from '../../../shared/types'
 import Aiuto from './Aiuto'
@@ -16,12 +16,9 @@ import { errMsg, formatData } from '../lib'
 // mentre si compone la seduta, in fondo, accanto a dolore e sforzo.
 export default function SegniPaziente({
   paziente,
-  aperto = false,
   onCambiato
 }: {
   paziente: PazienteDettaglio
-  // aperto dall'inizio: nell'elenco della Clinica il blocco e' gia' una parte a se'
-  aperto?: boolean
   // avvisa la scheda quando se ne aggiunge o toglie uno (per la nota nell'elenco)
   onCambiato?: () => void
 }): React.JSX.Element {
@@ -29,7 +26,6 @@ export default function SegniPaziente({
   const [nuovo, setNuovo] = useState(false)
   const [nome, setNome] = useState('')
   const [unita, setUnita] = useState('')
-  const dettagli = useRef<HTMLDetailsElement>(null)
 
   const carica = useCallback((): void => {
     window.api.segni
@@ -72,30 +68,22 @@ export default function SegniPaziente({
   // legge "da 7 a 3", non "da 7 0-10 a 3 0-10".
   const val = (n: number | null): string => (n == null ? '—' : String(n))
 
-  // Chiuso, in fondo alla scheda: e' una cosa in piu' per chi vuole seguire un
-  // numero nel tempo, non un passaggio della giornata. Chi non la usa non la
-  // vede nemmeno.
+  // Sempre aperto: nell'elenco della Clinica e' gia' una parte a se'.
   return (
-    <details className="blocco-apribile blocco-segni" ref={dettagli} open={aperto}>
-      <summary>
+    <section className="blocco-apribile blocco-segni">
+      <div className="testata-segni">
         Segni di riferimento{segni.length > 0 ? ` (${segni.length})` : ''}
         <Aiuto testo="Serve solo se vuoi seguire un numero nel tempo: il dolore in un movimento, un grado di mobilità, un test veloce. Lo scegli qui e lo ritrovi in fondo a ogni seduta, accanto a dolore e sforzo, e qui vedi da dove sei partito e dove sei arrivato. Per tutto il resto vanno benissimo le note della seduta." />
-        {/* Sulla riga del titolo, cosi' c'e' anche a blocco chiuso: premuto,
-            apre il blocco (senza che il clic lo richiuda) e la riga per scrivere. */}
         {!nuovo && (
           <button
             className="btn-aggiungi-lista"
             title="Aggiungi un segno"
-            onClick={(e) => {
-              e.preventDefault()
-              if (dettagli.current) dettagli.current.open = true
-              setNuovo(true)
-            }}
+            onClick={() => setNuovo(true)}
           >
             <Plus size={16} /> Aggiungi segno
           </button>
         )}
-      </summary>
+      </div>
       <div className="contenuto-apribile contenuto-segni">
       {segni.length === 0 && <p className="hint">Nessun segno scelto.</p>}
 
@@ -166,6 +154,6 @@ export default function SegniPaziente({
         </ul>
       )}
       </div>
-    </details>
+    </section>
   )
 }

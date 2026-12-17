@@ -190,9 +190,15 @@
   overflow-x: auto;
   max-width: 100%;
   margin-bottom: 18px;
-  /* la barra di scorrimento sottile sta sotto le linguette, non sopra */
-  scrollbar-width: thin;
-  padding-bottom: 8px;
+  /* Niente barra di scorrimento, ne' il suo spazio: si scorre con la rotellina
+     sopra le linguette (vedi barra-a-scomparsa.ts) o di lato col touchpad. */
+  scrollbar-width: none;
+}
+
+/* La voce che non ci sta intera (vedi barra-a-scomparsa.ts). Con opacity e non
+   con visibility: resta al suo posto e ci si arriva anche con la tastiera. */
+.config-tabs-top button.a-meta {
+  opacity: 0;
 }
 
 .config-tabs-top button {

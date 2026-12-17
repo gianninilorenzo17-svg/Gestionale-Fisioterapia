@@ -194,30 +194,133 @@
   object-fit: contain;
 }
 
-/* ---- Ritaglio quadrato della foto ---- */
+/* ---- Ritaglio della foto ---- */
 
-.ritaglio-cornice {
+.ritaglio-modi {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ritaglio-modi button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.ritaglio-modi button span {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.ritaglio-modi button.attivo {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.ritaglio-banco {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* La foto intera, con sopra il rettangolo: fuori dal rettangolo e' scurita. */
+.ritaglio-area {
   position: relative;
+  flex: none;
   overflow: hidden;
-  margin: 0 auto;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--pannello);
   touch-action: none;
-  cursor: grab;
+  cursor: crosshair;
 }
 
-.ritaglio-cornice:active {
-  cursor: grabbing;
+.ritaglio-area.intera {
+  cursor: default;
 }
 
-.ritaglio-cornice img {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  max-width: none;
+.ritaglio-area img {
+  display: block;
+  width: 100%;
+  height: 100%;
   user-select: none;
   -webkit-user-drag: none;
+}
+
+.ritaglio-riquadro {
+  position: absolute;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+  cursor: move;
+}
+
+.ritaglio-riquadro i {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: #fff;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+}
+
+/* gli angoli stanno dentro al rettangolo, cosi' non escono dalla foto */
+.ritaglio-riquadro .no {
+  left: -2px;
+  top: -2px;
+  cursor: nwse-resize;
+}
+
+.ritaglio-riquadro .ne {
+  right: -2px;
+  top: -2px;
+  cursor: nesw-resize;
+}
+
+.ritaglio-riquadro .so {
+  left: -2px;
+  bottom: -2px;
+  cursor: nesw-resize;
+}
+
+.ritaglio-riquadro .se {
+  right: -2px;
+  bottom: -2px;
+  cursor: nwse-resize;
+}
+
+.ritaglio-anteprima {
+  margin: 0;
+  text-align: center;
+}
+
+.ritaglio-anteprima div {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--border);
+  box-sizing: content-box;
+}
+
+.ritaglio-anteprima img {
+  position: absolute;
+  max-width: none;
+}
+
+.ritaglio-anteprima img.intera {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ritaglio-anteprima figcaption {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-dim);
 }
 
 /* ---- Anteprima della seduta ---- */

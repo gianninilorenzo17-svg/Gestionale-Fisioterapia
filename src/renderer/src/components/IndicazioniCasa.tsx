@@ -15,13 +15,10 @@ import IndicatoreSalvataggio from './IndicatoreSalvataggio'
 // in un elenco comune; per ogni paziente si spunta quali valgono per lui.
 export default function IndicazioniCasa({
   paziente,
-  onChanged,
-  aperto = false
+  onChanged
 }: {
   paziente: PazienteDettaglio
   onChanged: () => void
-  // aperto dall'inizio: nell'elenco del Percorso il blocco e' gia' una parte a se'
-  aperto?: boolean
 }): React.JSX.Element {
   const [tutte, setTutte] = useState<Indicazione[]>([])
   const [scelte, setScelte] = useState<number[]>([])
@@ -101,15 +98,13 @@ export default function IndicazioniCasa({
     }
   }
 
-  // Chiuse: si compilano una volta all'inizio e poi si toccano di rado, e nel
-  // percorso stavano aperte tutti i giorni a occupare mezza pagina. Il numero
-  // di quelle scelte si legge senza aprire.
+  // Sempre aperto: nell'elenco del Percorso e' gia' una parte a se'.
   return (
-    <details className="blocco-apribile blocco-indicazioni" open={aperto}>
-      <summary>
+    <section className="blocco-apribile blocco-indicazioni">
+      <div className="testata-segni">
         Indicazioni per casa{scelte.length > 0 ? ` (${scelte.length})` : ''}
         <Aiuto testo="Quello che spunti qui esce sul foglio che dai al paziente, sotto al programma: ogni quanto farlo e come regolarsi con il dolore. Le frasi sono in comune, si scrivono una volta e si riusano su chi ti serve." />
-      </summary>
+      </div>
       <div className="contenuto-apribile contenuto-indicazioni">
       {/* Il campo e il pulsante sulla stessa riga: da soli, in una riga
           vuota sopra al campo, sembravano fuori posto. */}
@@ -193,6 +188,6 @@ export default function IndicazioniCasa({
         </button>
       </div>
       </div>
-    </details>
+    </section>
   )
 }

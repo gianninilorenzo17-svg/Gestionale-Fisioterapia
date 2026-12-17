@@ -264,7 +264,7 @@ import {
   esportaRelazione,
   esportaCertificato,
   esportaSeduta,
-  esportaStorico,
+  esportaElencoSedute,
   type FormatoExport
 } from './export'
 import {
@@ -1516,9 +1516,7 @@ export function registerIpc(): void {
   handle('esporta:seduta', (sedutaId: number, formato: FormatoExport, illustrata?: boolean) =>
     esportaSeduta(sedutaId, formato, illustrata === true)
   )
-  handle('esporta:storico', (pazienteId: number, dal: string, al: string, formato: FormatoExport) =>
-    esportaStorico(pazienteId, dal, al, formato)
-  )
+  handle('esporta:elencoSedute', (pazienteId: number) => esportaElencoSedute(pazienteId))
 
   // Ogni canale del contratto ha il suo gestore: uno dimenticato sarebbe un
   // pulsante che risponde "No handler registered". In sviluppo e nelle prove ci

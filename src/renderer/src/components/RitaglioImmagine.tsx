@@ -2,13 +2,14 @@ import { useRef, useState } from 'react'
 import Modale from './Modale'
 import { FOTO_ALTEZZA, FOTO_LARGHEZZA } from '../../../shared/foto'
 
-// Ritaglio con la forma del riquadro delle schede (4:3): si trascina per
-// scegliere l'inquadratura e uno slider zooma, fino a vedere la foto intera
-// (con il bianco intorno). Alla conferma si disegna quello che si vede su un
-// canvas a risoluzione fissa.
-const LARGA = 400 // misura della cornice a schermo, in pixel CSS
-const ALTA = (LARGA * FOTO_ALTEZZA) / FOTO_LARGHEZZA
-const ZOOM_MAX = 4
+// Ritaglio con la forma del riquadro delle schede (4:3). Si vede tutta la foto
+// e sopra un rettangolo che si sposta e si ingrandisce: quello che sta dentro
+// e' quello che esce sulla scheda, mostrato anche nell'anteprima accanto. In
+// alternativa si tiene la foto intera, con il bianco intorno. Alla conferma si
+// disegna la scelta su un canvas a risoluzione fissa.
+const FORMA = FOTO_LARGHEZZA / FOTO_ALTEZZA
+const AREA_LARGA = 400 // spazio per la foto a schermo, in pixel CSS
+const ANTEPRIMA = 150 // larghezza dell'anteprima
 
 interface Props {
   src: string
@@ -23,6 +24,24 @@ interface Props {
   onCliccaFuori?: () => void
 }
 
+// Il rettangolo, in pixel della foto; l'altezza viene dalla forma.
+type Riquadro = { x: number; y: number; w: number }
+
+// Cosa si sta trascinando: tutto il rettangolo, o un angolo (allora resta fermo
+// il punto opposto e si va nelle direzioni dx, dy).
+type Presa =
+  | { tipo: 'sposta'; scartoX: number; scartoY: number }
+  | { tipo: 'angolo'; fermoX: number; fermoY: number; dx: number; dy: number }
+
+const ANGOLI = [
+  { nome: 'no', dx: -1, dy: -1 },
+  { nome: 'ne', dx: 1, dy: -1 },
+  { nome: 'so', dx: -1, dy: 1 },
+  { nome: 'se', dx: 1, dy: 1 }
+]
+
+const fra = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v))
+
 export default function RitaglioImmagine({
   src,
   titolo,
@@ -31,75 +50,91 @@ export default function RitaglioImmagine({
   onCliccaFuori
 }: Props): React.JSX.Element {
   const imgRef = useRef<HTMLImageElement>(null)
-  const [pronta, setPronta] = useState(false)
-  // scalaBase = lo zoom minimo che copre la cornice senza lasciare bordi.
-  const [scalaBase, setScalaBase] = useState(1)
-  const [zoom, setZoom] = useState(1)
-  // Si puo' anche rimpicciolire fino a vedere la foto intera: 1 = riempie la cornice.
-  const [zoomMin, setZoomMin] = useState(1)
-  // Spostamento dell'immagine rispetto al centro della cornice, in pixel a schermo.
-  const [offset, setOffset] = useState({ x: 0, y: 0 })
-  const trascinamento = useRef<{ x: number; y: number; offset: { x: number; y: number } } | null>(
-    null
-  )
+  const areaRef = useRef<HTMLDivElement>(null)
+  const [foto, setFoto] = useState<{ w: number; h: number } | null>(null)
+  const [intera, setIntera] = useState(false)
+  const [r, setR] = useState<Riquadro>({ x: 0, y: 0, w: 0 })
+  const presa = useRef<Presa | null>(null)
 
-  const scala = scalaBase * zoom
-  const naturale = imgRef.current
-    ? { w: imgRef.current.naturalWidth, h: imgRef.current.naturalHeight }
-    : { w: 0, h: 0 }
-  const largo = naturale.w * scala
-  const alto = naturale.h * scala
-  const maxX = Math.max(0, (largo - LARGA) / 2)
-  const maxY = Math.max(0, (alto - ALTA) / 2)
+  // a finestra bassa la foto si rimpicciolisce, cosi' i pulsanti restano in vista
+  const areaAlta = fra(window.innerHeight - 430, 180, 340)
+  const scala = foto ? Math.min(AREA_LARGA / foto.w, areaAlta / foto.h) : 1
+  // il rettangolo piu' grande che sta nella foto, e il piu' piccolo che si concede
+  const massimo = foto ? Math.min(foto.w, foto.h * FORMA) : 0
+  const minimo = massimo / 4
 
-  const limita = (o: { x: number; y: number }, mx = maxX, my = maxY): { x: number; y: number } => ({
-    x: Math.min(mx, Math.max(-mx, o.x)),
-    y: Math.min(my, Math.max(-my, o.y))
-  })
+  const dentro = (n: Riquadro): Riquadro => {
+    if (!foto) return n
+    const w = fra(n.w, minimo, massimo)
+    return { w, x: fra(n.x, 0, foto.w - w), y: fra(n.y, 0, foto.h - w / FORMA) }
+  }
 
   const alCaricamento = (): void => {
     const img = imgRef.current
     if (!img) return
-    const base = Math.max(LARGA / img.naturalWidth, ALTA / img.naturalHeight)
-    setScalaBase(base)
-    // lo zoom che fa stare l'immagine intera nella cornice (con i bordi vuoti)
-    setZoomMin(Math.min(LARGA / img.naturalWidth, ALTA / img.naturalHeight) / base)
-    setZoom(1)
-    setOffset({ x: 0, y: 0 })
-    setPronta(true)
+    const w = img.naturalWidth
+    const h = img.naturalHeight
+    const largo = Math.min(w, h * FORMA)
+    setFoto({ w, h })
+    setR({ w: largo, x: (w - largo) / 2, y: (h - largo / FORMA) / 2 })
   }
 
-  const cambiaZoom = (valore: number): void => {
-    const nuovoZoom = Math.min(ZOOM_MAX, Math.max(zoomMin, valore))
-    setZoom(nuovoZoom)
-    const nuovaScala = scalaBase * nuovoZoom
-    const nmx = Math.max(0, (naturale.w * nuovaScala - LARGA) / 2)
-    const nmy = Math.max(0, (naturale.h * nuovaScala - ALTA) / 2)
-    setOffset((o) => limita(o, nmx, nmy))
+  // Ingrandisce o rimpicciolisce tenendo fermo il centro (rotellina).
+  const ridimensiona = (fattore: number): void =>
+    setR((v) => {
+      const w = fra(v.w * fattore, minimo, massimo)
+      return dentro({ w, x: v.x + (v.w - w) / 2, y: v.y + (v.w - w) / FORMA / 2 })
+    })
+
+  const punto = (e: React.PointerEvent): { x: number; y: number } => {
+    const b = areaRef.current!.getBoundingClientRect()
+    return { x: (e.clientX - b.left) / scala, y: (e.clientY - b.top) / scala }
   }
 
   const alPuntatoreGiu = (e: React.PointerEvent<HTMLDivElement>): void => {
-    if (!pronta) return
+    if (!foto || intera) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    trascinamento.current = { x: e.clientX, y: e.clientY, offset }
+    const p = punto(e)
+    const angolo = ANGOLI.find((a) => a.nome === (e.target as HTMLElement).dataset.angolo)
+    if (angolo) {
+      presa.current = {
+        tipo: 'angolo',
+        fermoX: angolo.dx > 0 ? r.x : r.x + r.w,
+        fermoY: angolo.dy > 0 ? r.y : r.y + r.w / FORMA,
+        dx: angolo.dx,
+        dy: angolo.dy
+      }
+      return
+    }
+    const sopra = p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.w / FORMA
+    // cliccando fuori il rettangolo va li'
+    const n = sopra ? r : dentro({ w: r.w, x: p.x - r.w / 2, y: p.y - r.w / FORMA / 2 })
+    setR(n)
+    presa.current = { tipo: 'sposta', scartoX: p.x - n.x, scartoY: p.y - n.y }
   }
 
   const alPuntatoreMuovi = (e: React.PointerEvent<HTMLDivElement>): void => {
-    if (!trascinamento.current) return
-    const d = trascinamento.current
-    setOffset(limita({ x: d.offset.x + (e.clientX - d.x), y: d.offset.y + (e.clientY - d.y) }))
+    const t = presa.current
+    if (!t || !foto) return
+    const p = punto(e)
+    if (t.tipo === 'sposta') {
+      setR((v) => dentro({ w: v.w, x: p.x - t.scartoX, y: p.y - t.scartoY }))
+      return
+    }
+    const spazioX = t.dx > 0 ? foto.w - t.fermoX : t.fermoX
+    const spazioY = t.dy > 0 ? foto.h - t.fermoY : t.fermoY
+    const voluto = Math.max((p.x - t.fermoX) * t.dx, (p.y - t.fermoY) * t.dy * FORMA)
+    const w = fra(voluto, minimo, Math.min(spazioX, spazioY * FORMA))
+    setR({ w, x: t.dx > 0 ? t.fermoX : t.fermoX - w, y: t.dy > 0 ? t.fermoY : t.fermoY - w / FORMA })
   }
 
   const alPuntatoreSu = (): void => {
-    trascinamento.current = null
+    presa.current = null
   }
 
   const conferma = (): void => {
     const img = imgRef.current
-    if (!img || !pronta) return
-    // Si disegna l'immagine com'e' nella cornice, in scala: se e' rimpicciolita
-    // restano i bordi bianchi che si vedono a schermo.
-    const k = FOTO_LARGHEZZA / LARGA
+    if (!img || !foto) return
     const canvas = document.createElement('canvas')
     canvas.width = FOTO_LARGHEZZA
     canvas.height = FOTO_ALTEZZA
@@ -108,13 +143,14 @@ export default function RitaglioImmagine({
     ctx.fillStyle = '#fff'
     ctx.fillRect(0, 0, FOTO_LARGHEZZA, FOTO_ALTEZZA)
     ctx.imageSmoothingQuality = 'high'
-    ctx.drawImage(
-      img,
-      (LARGA / 2 + offset.x - largo / 2) * k,
-      (ALTA / 2 + offset.y - alto / 2) * k,
-      largo * k,
-      alto * k
-    )
+    if (intera) {
+      const k = Math.min(FOTO_LARGHEZZA / foto.w, FOTO_ALTEZZA / foto.h)
+      const w = foto.w * k
+      const h = foto.h * k
+      ctx.drawImage(img, (FOTO_LARGHEZZA - w) / 2, (FOTO_ALTEZZA - h) / 2, w, h)
+    } else {
+      ctx.drawImage(img, r.x, r.y, r.w, r.w / FORMA, 0, 0, FOTO_LARGHEZZA, FOTO_ALTEZZA)
+    }
     onConferma(canvas.toDataURL('image/jpeg', 0.85))
   }
 
@@ -128,62 +164,69 @@ export default function RitaglioImmagine({
     onCliccaFuori?.()
   }
 
+  const k = r.w ? ANTEPRIMA / r.w : 0
+
   return (
     <Modale onConferma={annullaECascata}>
-        <h3>{titolo ?? 'Ritaglia la foto'}</h3>
-        <p className="modal-testo">
-          Trascina la foto per inquadrarla e usa il cursore (o la rotellina) per lo zoom. Se è troppo
-          grande, rimpicciolisci fino a vederla intera: ai lati resta il bianco.
-        </p>
+      <h3>{titolo ?? 'Ritaglia la foto'}</h3>
+      <div className="ritaglio-modi">
+        <button className={intera ? '' : 'attivo'} aria-pressed={!intera} onClick={() => setIntera(false)}>
+          <b>Ritaglia un pezzo</b>
+          <span>riempie tutto il riquadro</span>
+        </button>
+        <button className={intera ? 'attivo' : ''} aria-pressed={intera} onClick={() => setIntera(true)}>
+          <b>Tieni la foto intera</b>
+          <span>con il bianco ai lati</span>
+        </button>
+      </div>
+      <p className="modal-testo">
+        {intera
+          ? 'La foto resta tutta: non c’è niente da spostare.'
+          : 'Trascina il rettangolo sulla parte che vuoi tenere e tira un angolo per farlo più grande o più piccolo.'}
+      </p>
+      <div className="ritaglio-banco">
         <div
-          className="ritaglio-cornice"
-          style={{ width: LARGA, height: ALTA, background: '#fff' }}
-          onWheel={(e) => cambiaZoom(zoom * (e.deltaY > 0 ? 0.93 : 1 / 0.93))}
+          ref={areaRef}
+          className={intera ? 'ritaglio-area intera' : 'ritaglio-area'}
+          style={foto ? { width: foto.w * scala, height: foto.h * scala } : { width: AREA_LARGA, height: areaAlta }}
+          onWheel={(e) => !intera && ridimensiona(e.deltaY > 0 ? 0.93 : 1 / 0.93)}
           onPointerDown={alPuntatoreGiu}
           onPointerMove={alPuntatoreMuovi}
           onPointerUp={alPuntatoreSu}
           onPointerCancel={alPuntatoreSu}
         >
-          <img
-            ref={imgRef}
-            src={src}
-            alt=""
-            draggable={false}
-            onLoad={alCaricamento}
-            style={{
-              width: pronta ? largo : undefined,
-              height: pronta ? alto : undefined,
-              transform: `translate(-50%, -50%) translate(${offset.x}px, ${offset.y}px)`,
-              visibility: pronta ? 'visible' : 'hidden'
-            }}
-          />
+          <img ref={imgRef} src={src} alt="" draggable={false} onLoad={alCaricamento} />
+          {foto && !intera && (
+            <div
+              className="ritaglio-riquadro"
+              style={{ left: r.x * scala, top: r.y * scala, width: r.w * scala, height: (r.w / FORMA) * scala }}
+            >
+              {ANGOLI.map((a) => (
+                <i key={a.nome} data-angolo={a.nome} className={a.nome} />
+              ))}
+            </div>
+          )}
         </div>
-        <label>
-          Zoom
-          <input
-            type="range"
-            min={zoomMin}
-            max={ZOOM_MAX}
-            step={0.01}
-            value={zoom}
-            disabled={!pronta}
-            onChange={(e) => cambiaZoom(Number(e.target.value))}
-          />
-        </label>
-        <div className="modal-actions" style={{ justifyContent: 'flex-start' }}>
-          <button disabled={!pronta || zoomMin >= 1} onClick={() => cambiaZoom(zoomMin)}>
-            Foto intera
-          </button>
-          <button disabled={!pronta} onClick={() => cambiaZoom(1)}>
-            Riempi il riquadro
-          </button>
-        </div>
-        <div className="modal-actions">
-          <button onClick={onAnnulla}>Annulla</button>
-          <button className="primary" disabled={!pronta} onClick={conferma}>
-            Usa questa foto
-          </button>
-        </div>
+        <figure className="ritaglio-anteprima">
+          <div style={{ width: ANTEPRIMA, height: ANTEPRIMA / FORMA }}>
+            {foto && (
+              <img
+                src={src}
+                alt=""
+                className={intera ? 'intera' : ''}
+                style={intera ? undefined : { width: foto.w * k, left: -r.x * k, top: -r.y * k }}
+              />
+            )}
+          </div>
+          <figcaption>Così esce sulla scheda</figcaption>
+        </figure>
+      </div>
+      <div className="modal-actions">
+        <button onClick={onAnnulla}>Annulla</button>
+        <button className="primary" disabled={!foto} onClick={conferma}>
+          Usa questa foto
+        </button>
+      </div>
     </Modale>
   )
 }

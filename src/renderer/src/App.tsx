@@ -35,6 +35,7 @@ import type { Tema } from '../../shared/temi'
 import type { StatoAggiornamento } from '../../shared/types'
 import { chiedi } from './components/Conferma'
 import LogoApp from './components/LogoApp'
+import { useBarraAScomparsa } from './barra-a-scomparsa'
 import { precaricaConfigurazione, precaricaImpostazioni, preparaSezione } from './precarico'
 
 type Sezione =
@@ -587,6 +588,7 @@ function ConfigurazionePage({
   // Con la finestra stretta la linguetta scelta (o quella cui si arriva da fuori)
   // deve restare in vista, non nascosta oltre il bordo.
   const fasciaTab = useRef<HTMLDivElement>(null)
+  useBarraAScomparsa(fasciaTab)
   useEffect(() => {
     fasciaTab.current
       ?.querySelector<HTMLElement>('button.active')

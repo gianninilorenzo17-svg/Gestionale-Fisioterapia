@@ -764,3 +764,8 @@
   border-radius: var(--radius-sm);
 }
 .barra-scheda .row-actions button { font-size: inherit; }
+/* «Riprendi l'ultima» e «Programma» stanno attaccati; lo stacco resta solo
+   prima di «Nuova seduta». */
+.barra-scheda .row-actions { gap: 0; }
+.barra-scheda .row-actions button:not(.primary) { margin-left: 0; }
+.barra-scheda .row-actions button.primary { margin-left: 8px; }

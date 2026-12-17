@@ -10,6 +10,9 @@ import { useScorciatoie } from '../../scorciatoie'
 // argomenti (come quello dei pazienti) con il campo per cercare: un clic su un
 // titolo apre la finestra con la spiegazione. I testi sono in guida/contenuti.ts.
 
+const testiDi = (e: ElementoGuida): string[] =>
+  typeof e === 'string' ? [e] : 'passi' in e ? e.passi : e.punti
+
 // Le parole cercate colorate dentro un pezzo di testo.
 function Colorato({ testo, parole }: { testo: string; parole: string[] }): React.JSX.Element {
   return (
@@ -34,7 +37,7 @@ function Testo({ testo, parole }: { testo: string; parole: string[] }): React.JS
               <Fragment key={i}>
                 {i > 0 && (
                   <span className="guida-freccia" aria-hidden="true">
-                    →
+                    ›
                   </span>
                 )}
                 <span className="guida-tasto">
@@ -96,6 +99,20 @@ export function SchedaGuida(): React.JSX.Element {
   const parole = useMemo(() => paroleCercate(ricerca), [ricerca])
   const aperto: ArgomentoGuida | undefined = ARGOMENTI.find((a) => a.id === apertoId)
 
+  // si legge una domanda per volta: aperta la prima, o quelle che contengono
+  // le parole cercate
+  const daAprire = useMemo(
+    () =>
+      (aperto?.blocchi ?? [])
+        .filter((b) =>
+          [b.titolo, ...b.elementi.flatMap(testiDi)].some((t) =>
+            evidenzia(t, parole).some(([, trovato]) => trovato)
+          )
+        )
+        .map((b) => b.titolo),
+    [aperto, parole]
+  )
+
   useScorciatoie([{ tasto: 'Escape', azione: () => setApertoId(null), attiva: aperto != null }])
 
   return (
@@ -152,15 +169,23 @@ export function SchedaGuida(): React.JSX.Element {
             </button>
           </div>
           <div className="guida-testo">
-            {aperto.blocchi.map((b) => (
-              <div key={b.titolo} className="guida-blocco">
-                <div className="sotto-titolo">
-                  <Testo testo={b.titolo} parole={parole} />
+            {aperto.blocchi.map((b, n) => (
+              <details
+                key={`${aperto.id} ${b.titolo}`}
+                className="guida-blocco"
+                open={daAprire.length > 0 ? daAprire.includes(b.titolo) : n === 0}
+              >
+                <summary>
+                  <span>
+                    <Testo testo={b.titolo} parole={parole} />
+                  </span>
+                </summary>
+                <div className="guida-risposta">
+                  {b.elementi.map((e, i) => (
+                    <Elemento key={i} e={e} parole={parole} />
+                  ))}
                 </div>
-                {b.elementi.map((e, i) => (
-                  <Elemento key={i} e={e} parole={parole} />
-                ))}
-              </div>
+              </details>
             ))}
           </div>
         </Modale>

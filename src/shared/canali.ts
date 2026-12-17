@@ -394,12 +394,7 @@ export interface Canali {
     formato: 'pdf' | 'docx',
     illustrata?: boolean,
   ) => string | null
-  'esporta:storico': (
-    pazienteId: number,
-    dal: string,
-    al: string,
-    formato: 'pdf' | 'docx',
-  ) => string | null
+  'esporta:elencoSedute': (pazienteId: number) => string | null
   'questionariCategorie:list': () => CategoriaQuestionario[]
   'questionariCategorie:create': (nome: string) => number
   'questionariCategorie:update': (id: number, nome: string) => void
@@ -870,7 +865,7 @@ export const MAPPA_API = {
     relazione: 'esporta:relazione',
     cartella: 'esporta:cartella',
     seduta: 'esporta:seduta',
-    storico: 'esporta:storico',
+    elencoSedute: 'esporta:elencoSedute',
     certificato: 'esporta:certificato'
   },
   questionariCategorie: {

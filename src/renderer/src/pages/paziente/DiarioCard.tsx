@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
-import { ClipboardList, Plus } from 'lucide-react'
+import { ClipboardList, Download, Plus } from 'lucide-react'
 import type { PazienteDettaglio, SedutaRiepilogo } from '../../../../shared/types'
 import { toast, toastErrore } from '../../components/Toast'
 import { chiedi } from '../../components/Conferma'
-import Modale from '../../components/Modale'
 import { errMsg, formatData, giornoSettimanaBreve, maiuscola, oggiIso } from '../../lib'
 import StatoVuoto from '../../components/StatoVuoto'
 import { SchedaIllustrata } from './SchedaIllustrata'
@@ -35,7 +34,6 @@ export function DiarioCard({
   // pieno, e si rilegge in silenzio.
   const giaLette = schedaPronta(paziente.id)?.sedute
   const [sedute, setSedute] = useState<SedutaRiepilogo[]>(giaLette ?? [])
-  const [periodo, setPeriodo] = useState<{ dal: string; al: string } | null>(null)
   const [anteprima, setAnteprima] = useState<number | null>(null)
 
   // Prima che le sedute arrivino l'elenco e' vuoto per forza: senza questo
@@ -93,18 +91,10 @@ export function DiarioCard({
     }
   }
 
-  const esportaPeriodo = async (formato: 'pdf' | 'docx'): Promise<void> => {
-    if (!periodo) return
-    if (periodo.dal > periodo.al) {
-      toastErrore('Intervallo non valido: la data "dal" è successiva ad "al".')
-      return
-    }
+  const esportaElenco = async (): Promise<void> => {
     try {
-      const path = await window.api.esporta.storico(paziente.id, periodo.dal, periodo.al, formato)
-      if (path) {
-        setPeriodo(null)
-        toast('Storico esportato.')
-      }
+      const path = await window.api.esporta.elencoSedute(paziente.id)
+      if (path) toast('Elenco delle sedute esportato.')
     } catch (e) {
       toastErrore(errMsg(e))
     }
@@ -216,13 +206,12 @@ export function DiarioCard({
             sopra: ripeterli dentro al riquadro era solo rumore. */}
         <h3>Sedute</h3>
         <span className="row-actions">
-          {sedute.length > 0 && (
+          {sedute.some((s) => s.data <= oggi) && (
             <button
-              onClick={() =>
-                setPeriodo({ dal: sedute[sedute.length - 1].data, al: sedute[0].data })
-              }
+              title="Elenco delle date delle sedute (PDF)"
+              onClick={() => void esportaElenco()}
             >
-              Esporta sedute
+              <Download size={16} /> Esporta sedute
             </button>
           )}
         </span>
@@ -261,39 +250,6 @@ export function DiarioCard({
           )}
           {campoFatte.length > 0 && elencoSvolte(campoFatte)}
         </div>
-      )}
-
-      {periodo && (
-        // Invio e clic fuori valgono come il pulsante "primary" (Esporta
-        // PDF): non c'e' nulla da perdere, e' solo l'esportazione di un file.
-        <Modale className="modal-sm" onConferma={() => void esportaPeriodo('pdf')}>
-            <h3>Esporta storico sedute</h3>
-            <div className="form-row-2">
-              <label>
-                Dal
-                <input
-                  type="date"
-                  value={periodo.dal}
-                  onChange={(e) => setPeriodo({ ...periodo, dal: e.target.value })}
-                />
-              </label>
-              <label>
-                Al
-                <input
-                  type="date"
-                  value={periodo.al}
-                  onChange={(e) => setPeriodo({ ...periodo, al: e.target.value })}
-                />
-              </label>
-            </div>
-            <div className="modal-actions">
-              <button onClick={() => setPeriodo(null)}>Annulla</button>
-              <button onClick={() => void esportaPeriodo('docx')}>Esporta Word</button>
-              <button className="primary" onClick={() => void esportaPeriodo('pdf')}>
-                Esporta PDF
-              </button>
-            </div>
-        </Modale>
       )}
 
       {anteprima != null && (

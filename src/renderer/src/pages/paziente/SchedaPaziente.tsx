@@ -480,7 +480,7 @@ export function SchedaPaziente({
             <PromemoriaPaziente paziente={paziente} />
           </div>
           <div hidden={sezClinica !== 'segni'}>
-            <SegniPaziente paziente={paziente} aperto onCambiato={() => setRilettura((n) => n + 1)} />
+            <SegniPaziente paziente={paziente} onCambiato={() => setRilettura((n) => n + 1)} />
           </div>
         </IndiceSezioni>
       </div>
@@ -582,7 +582,7 @@ export function SchedaPaziente({
           {/* Cosa deve fare a casa, ogni quanto, e come regolarsi. Finisce sul
               foglio che si porta via. */}
           <div hidden={sezPercorsoAttiva !== 'casa'}>
-            <IndicazioniCasa paziente={paziente} onChanged={onChanged} aperto />
+            <IndicazioniCasa paziente={paziente} onChanged={onChanged} />
           </div>
           {/* I massimali con cui si prescrive il carico della fase di forza. */}
           <div hidden={sezPercorsoAttiva !== 'massimali'}>

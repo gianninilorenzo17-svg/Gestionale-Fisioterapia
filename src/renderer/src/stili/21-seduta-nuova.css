@@ -303,14 +303,14 @@
 
 .fase-mini {
   display: flex;
-  gap: 5px;
+  gap: 3px;
 }
 
 .fase-mini i {
-  flex: 0 1 72px;
-  min-width: 30px;
-  height: 8px;
-  border-radius: 5px;
+  flex: 0 1 18px;
+  min-width: 6px;
+  height: 3px;
+  border-radius: 2px;
   background: var(--border);
 }
 

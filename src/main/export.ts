@@ -20,6 +20,7 @@ import {
 import { generaReportScreening, type DatiReport } from './report-screening'
 import { generaReportPedana } from './report-pedana'
 import { generaCertificatoHtml } from './certificato'
+import { elencoSedute } from './elenco-sedute'
 import type { CertificatoInput, SezioneCartella } from '../shared/types'
 import {
   generaDocx,
@@ -213,24 +214,20 @@ export async function esportaSeduta(
   return salvaExport(paziente, [seduta], nomeBase, formato, illustrata)
 }
 
-export async function esportaStorico(
-  pazienteId: number,
-  dal: string,
-  al: string,
-  formato: FormatoExport
-): Promise<string | null> {
-  const ids = (
-    getDb()
-      .prepare(
-        'SELECT id FROM sedute WHERE paziente_id = ? AND data >= ? AND data <= ? ORDER BY data, id'
-      )
-      .all(pazienteId, dal, al) as { id: number }[]
-  ).map((r) => r.id)
-  if (ids.length === 0) throw new Error('Nessuna seduta nel periodo selezionato.')
-  const paziente = leggiPaziente(pazienteId)
-  const sedute = ids.map((id) => leggiSeduta(id))
-  const nomeBase = `${slug(paziente.cognome)}_${slug(paziente.nome)}_sedute_${dal}_${al}`
-  return salvaExport(paziente, sedute, nomeBase, formato)
+export async function esportaElencoSedute(pazienteId: number): Promise<string | null> {
+  const { html, nome, cognome } = elencoSedute(pazienteId)
+  const { canceled, filePath } = await dialog.showSaveDialog({
+    title: 'Esporta',
+    defaultPath: join(
+      cartellaExport(),
+      `${slug(cognome)}_${slug(nome)}_elenco_sedute_${oggiIso()}.pdf`
+    ),
+    filters: [{ name: 'PDF', extensions: ['pdf'] }]
+  })
+  if (canceled || !filePath) return null
+  await htmlToPdf(html, filePath, `${cognome} ${nome}`)
+  impostaCartellaExport(dirname(filePath))
+  return filePath
 }
 
 // ---- Cartella completa del paziente ----

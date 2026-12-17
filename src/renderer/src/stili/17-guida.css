@@ -127,8 +127,54 @@
   margin-bottom: 6px;
 }
 
-.guida-blocco .sotto-titolo {
-  margin-top: 18px;
+/* Ogni blocco e' una domanda che si apre: davanti agli occhi resta poco
+   testo, e si legge solo la risposta che serve. */
+.guida-blocco {
+  border-bottom: 1px solid var(--border);
+}
+
+.guida-blocco > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 2px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.guida-blocco > summary::-webkit-details-marker {
+  display: none;
+}
+
+.guida-blocco > summary::after {
+  content: '+';
+  color: var(--accent);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.guida-blocco[open] > summary::after {
+  content: '−';
+}
+
+.guida-blocco > summary:hover {
+  color: var(--accent);
+}
+
+.guida-risposta {
+  padding: 0 2px 12px;
+}
+
+/* In grassetto ci sono i nomi di pulsanti e campi: un fondino li fa
+   riconoscere senza appesantire la riga. */
+.guida-risposta b {
+  padding: 0 5px;
+  background: var(--accent-soft);
+  border-radius: 4px;
+  font-weight: 600;
 }
 
 /* I passi: un cerchio col numero, uno dopo l'altro, cosi' si vede da dove si
@@ -165,32 +211,16 @@
   font-weight: 700;
 }
 
-/* Una sequenza di clic: tasti uniti da frecce. Se non ci sta in una riga, va a
-   capo fra un tasto e l'altro. */
+/* Una sequenza di clic: le voci una dopo l'altra, senza riquadri che
+   spezzino la riga. */
 .guida-percorso {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 3px 4px;
-  vertical-align: middle;
-  margin: 1px 0;
-}
-
-.guida-tasto {
-  display: inline-block;
-  padding: 1px 9px;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
-  color: var(--text);
+  color: var(--accent);
   font-weight: 600;
-  font-size: 0.94em;
-  line-height: 1.5;
 }
 
 .guida-freccia {
-  color: var(--accent);
-  font-weight: 700;
+  margin: 0 5px;
+  font-weight: 400;
 }
 
 .guida-legenda {

@@ -137,21 +137,34 @@
   position: relative;
 }
 
+/* Una casella sola: la freccia sta dentro, a destra, senza un bordo suo. */
 .riga-scelta-cerca {
+  position: relative;
   display: flex;
-  align-items: stretch;
-  gap: 4px;
 }
 
-.riga-scelta-cerca input {
+.riga-scelta-cerca > input[type='text'] {
   flex: 1;
   min-width: 0;
+  padding-right: 36px;
+  text-overflow: ellipsis;
 }
 
-.riga-scelta-cerca .btn-icona {
-  flex: none;
-  padding: 0 8px;
+.riga-scelta-cerca > .apri-scelta {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  right: 4px;
+  padding: 0 6px;
+  border: none;
+  background: none;
+  box-shadow: none;
   color: var(--text-dim);
+}
+
+.riga-scelta-cerca > .apri-scelta:hover:not(:disabled) {
+  background: none;
+  color: var(--accent);
 }
 
 /* L'elenco sta sopra a quello che c'e' sotto, come farebbe una tendina, e non

@@ -829,10 +829,10 @@
   max-width: 460px;
 }
 
-/* Intestazione del protocollo: i due campi e, staccate, le note al centro. */
+/* Intestazione del protocollo: i due campi e, staccate, le note, a sinistra come il titolo. */
 .testata-protocollo {
   max-width: 760px;
-  margin: 0 auto 22px;
+  margin: 0 0 22px;
 }
 
 .testata-protocollo .campo-note {

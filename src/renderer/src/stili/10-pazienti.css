@@ -189,6 +189,18 @@
   gap: 8px;
 }
 
+/* La riga del titolo dei segni di riferimento: come quelle qui sopra, ma il
+   blocco non si chiude. */
+.testata-segni {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  font-weight: 600;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+}
+
 .blocco-apribile > summary::-webkit-details-marker {
   display: none;
 }

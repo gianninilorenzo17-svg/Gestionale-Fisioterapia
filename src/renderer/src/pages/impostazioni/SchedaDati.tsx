@@ -84,7 +84,7 @@ export function SchedaDati(): React.JSX.Element {
           nome="Cartella per gli export"
           descrizione={
             <>
-              Dove il programma propone di salvare quando esporti una seduta o uno storico: l&apos;ultima
+              Dove il programma propone di salvare quando esporti una seduta o l&apos;elenco delle date: l&apos;ultima
               cartella usata viene ricordata.
               <br />
               <span className="cartella-path">{cartellaExport}</span>

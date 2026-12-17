@@ -11,6 +11,7 @@ export const GRUPPI: { valore: GruppoTest; etichetta: string }[] = [
   { valore: 'provocazione', etichetta: 'Provocazione del dolore' },
   { valore: 'forza', etichetta: 'Forza muscolare' },
   { valore: 'legamentosa', etichetta: 'Stabilità legamentosa' },
+  { valore: 'integrita', etichetta: 'Test di integrità' },
   { valore: 'flessibilita', etichetta: 'Test di flessibilità' },
   { valore: 'neurologico', etichetta: 'Test neurodinamici' },
   { valore: 'altri', etichetta: 'Altri test' }

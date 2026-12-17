@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { maiuscola } from '../lib'
 
 // Una casella in cui si sceglie scrivendo, al posto del menu a tendina.
@@ -185,16 +185,6 @@ export default function SceltaConRicerca({
             }
           }}
         />
-        {vuoto != null && scelta != null && (
-          <button
-            type="button"
-            className="btn-icona azzera-scelta"
-            title={vuoto}
-            onClick={() => scegli('')}
-          >
-            <X size={15} />
-          </button>
-        )}
         <button
           type="button"
           className="btn-icona apri-scelta"

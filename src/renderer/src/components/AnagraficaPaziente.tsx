@@ -576,8 +576,9 @@ export function ModaleDatiPaziente({
             dove parte il percorso. Il gruppo c'e' sempre; patologia e fase
             solo in creazione, in modifica vivono nella scheda Percorso. */}
         <div className="blocco-paziente blocco-percorso">
-          <div className="sotto-titolo">{nuovo ? 'Gruppo e percorso riabilitativo' : 'Gruppo'}</div>
-          <div className={nuovo ? 'fascia-percorso' : 'form-row-2'}>
+          {/* In modifica c'e' solo il gruppo: basta la sua etichetta. */}
+          {nuovo && <div className="sotto-titolo">Gruppo e percorso riabilitativo</div>}
+          <div className={nuovo ? 'fascia-percorso' : 'campo-solo-gruppo'}>
             <label>
               Gruppo
               <SceltaConRicerca

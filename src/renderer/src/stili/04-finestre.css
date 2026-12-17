@@ -224,6 +224,11 @@ details[open] > :not(summary) {
   }
 }
 
+.campo-solo-gruppo {
+  max-width: 260px;
+  margin-top: var(--spazio);
+}
+
 .modal label {
   display: flex;
   flex-direction: column;
