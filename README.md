@@ -64,6 +64,15 @@ supera con *Ulteriori informazioni → Esegui comunque*.
 Le versioni vere dell'app sono quelle di `package.json` e dei tag `vX.Y.Z`: le sezioni «giro di
 feedback» qui sopra sono precedenti e usavano una numerazione propria.
 
+### v0.5.40
+
+- Diario: «Esporta sedute» crea un PDF con le date delle sedute, mese per mese
+- Foto degli esercizi: nel ritaglio il riquadro si sposta e si ridimensiona
+- Guida: titoli a domanda, si apre una risposta per volta
+- Segni e indicazioni per casa sempre aperti; le linguette scorrono con la rotellina
+- Nuovo gruppo «Test di integrità»
+- Screening: i dati del protocollo sono allineati a sinistra
+
 ### v0.5.39
 
 - Foto degli esercizi tutte della stessa forma: si ritagliano quando si scelgono, e in Libreria un avviso elenca quelle da sistemare
