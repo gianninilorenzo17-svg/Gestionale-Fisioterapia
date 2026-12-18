@@ -103,8 +103,9 @@ Specifica originale e feedback dell'utente sono nei file `prompt-*.md` alla radi
   nella scheda del paziente a schermo e nel PDF normale si legge accanto al nome, in viola, «Monopodalico»
   o «Bipodalico» (`gambeTesto` in `shared/scheda-riga.ts`: «Bipodalico» solo sugli esercizi «a scelta» a due
   gambe; abbreviati «Mono»/«Bi» quando manca spazio) e la variante accanto, in terracotta; la dose è una frase
-  (`fraseDose`: «3 serie da 5 rip.») con carico e recupero in due bolle (azzurra e sabbia), oppure, a scelta
-  in Impostazioni › Accesso e aspetto, quattro caselle bianche (`caselleDose`: Serie, Rip., Carico, Recupero). Lo
+  (`fraseDose`: «3 serie da 5 rip.») con carico e recupero in due etichette a contorno (stile `bolle` nel codice, «Frase ed etichette» a schermo), oppure, a scelta
+  in Impostazioni › Accesso e aspetto, quattro caselle bianche (`caselleDose`: Serie, Rip., Carico, Recupero) o una tabella per sezione
+  (stile `tabella`: intestazione una volta sola, `tabella()` in `export-doc.ts` e `TabellaSezione` nella finestra). Lo
   stile si sceglie a parte per la scheda senza immagini (finestra e PDF) e per quella con immagini (scheda
   illustrata e PDF): `shared/stile-scheda.ts`, salvato in impostazioni.json come il tema; la scheda con immagini
   è la stessa carta con la foto a sinistra. Nella scheda
@@ -169,7 +170,7 @@ Specifica originale e feedback dell'utente sono nei file `prompt-*.md` alla radi
   `pages/impostazioni/` (una scheda per file), `components/anamnesi/` e `components/valutazione/`. Il
   file di prima (es. `PazientiPage.tsx`) resta il punto d'ingresso e tiene stato e caricamento.
 - La **Guida** (Impostazioni → Guida, `pages/impostazioni/SchedaGuida.tsx`) spiega a chi usa il programma le
-  funzioni che si usano di rado e si dimenticano: campo di ricerca e un elenco a righe come quello dei pazienti; un clic su un titolo apre il testo in una finestra (`Modale`). I testi
+  funzioni che si usano di rado e si dimenticano: campo di ricerca e un elenco a righe come quello dei pazienti; in cima una home per compiti («Cosa vuoi fare?», «Se qualcosa non va», in `guida/compiti.ts`: ognuno apre una domanda precisa di un argomento, e una prova controlla che esista), poi l'elenco di tutti gli argomenti; un clic apre il testo in pagina («‹ Tutta la guida» per tornare). I testi
   sono dati, una voce per file in `pages/impostazioni/guida/argomenti/` (formato in `guida/modello.ts`,
   `**grassetto**` per i nomi di pulsanti e linguette; la ricerca è in `guida/ricerca.ts`), raccolti in
   `guida/contenuti.ts`. **Chi cambia una di queste funzioni (esercizi e varianti, progressioni, dose, patologie
