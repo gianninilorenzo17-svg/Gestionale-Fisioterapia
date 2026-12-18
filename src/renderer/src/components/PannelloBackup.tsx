@@ -32,7 +32,8 @@ export default function PannelloBackup(): React.JSX.Element {
   const [esiti, setEsiti] = useState<Record<string, EsitoControllo | 'attesa'>>({})
 
   const carica = useCallback(
-    (): Promise<void> => window.api.backup.info().then(ricorda<InfoBackup>('backupInfo')).then(setInfo),
+    (): Promise<void> =>
+      window.api.backup.info().then(ricorda<InfoBackup>('backupInfo')).then(setInfo),
     []
   )
 
@@ -42,7 +43,9 @@ export default function PannelloBackup(): React.JSX.Element {
 
   // La domanda di recupero apre l'archivio come la password: se le copie stanno
   // online, chi le ottenesse potrebbe provare a indovinarne la risposta.
-  const [conDomanda, setConDomanda] = useState(() => daPrecarico<string | null>('domanda', null) != null)
+  const [conDomanda, setConDomanda] = useState(
+    () => daPrecarico<string | null>('domanda', null) != null
+  )
   // Lo stesso per una password corta: online, la si prova all'infinito.
   const [passwordDebole, setPasswordDebole] = useState(() => daPrecarico('passwordDebole', false))
   useEffect(() => {
@@ -257,7 +260,113 @@ export default function PannelloBackup(): React.JSX.Element {
         </div>
       </div>
 
-      <CardImp titolo="Copie di sicurezza" azioni={menuFaiCopia}>
+      {(info.copiaFallita ||
+        info.inOneDrive ||
+        (info.inOneDrive && passwordDebole) ||
+        (info.inOneDrive && conDomanda)) && (
+        <div className="imp-avvisi">
+          {info.copiaFallita && (
+            <span className="esito-copia esito-guasto">
+              <CircleAlert size={15} /> L&apos;ultima copia automatica non è riuscita (
+              {new Date(info.copiaFallita.quando).toLocaleString('it-IT', {
+                dateStyle: 'short',
+                timeStyle: 'short'
+              })}
+              , {info.copiaFallita.messaggio}). Le copie di prima ci sono ancora. Prova «Fai una
+              copia» › «Qui, nella cartella delle copie»: se non riesce, controlla che la cartella
+              delle copie sia raggiungibile. Alla prossima chiusura riuscita questo avviso sparisce.
+            </span>
+          )}
+          {info.inOneDrive && (
+            <span className="esito-copia esito-buono">
+              <Cloud size={15} /> Queste copie finiscono anche online, in OneDrive: se il computer
+              si rompe, i dati non si perdono.
+            </span>
+          )}
+          {info.inOneDrive && passwordDebole && (
+            <span className="esito-copia esito-guasto">
+              <CircleAlert size={15} /> Le copie stanno online e la tua password è corta o facile da
+              indovinare: chi si procurasse una copia potrebbe provarne quante vuole. Cambiala da
+              Impostazioni, in «Sicurezza»: meglio una frase di qualche parola.
+            </span>
+          )}
+          {info.inOneDrive && conDomanda && (
+            <span className="esito-copia esito-guasto">
+              <CircleAlert size={15} /> Hai una domanda di recupero, e le copie stanno online: chi
+              si procurasse quelle copie potrebbe provare a indovinare la risposta quante volte
+              vuole. Se preferisci, toglila da Impostazioni, in «Sicurezza»: la chiave di recupero
+              basta.
+            </span>
+          )}
+        </div>
+      )}
+
+      <CardImp
+        titolo="Copie fatte"
+        azioni={menuFaiCopia}
+        nota={info.copie.length > 0 ? String(info.copie.length) : undefined}
+      >
+        {info.copie.length === 0 ? (
+          <p className="hint imp-vuoto">
+            Nessuna copia ancora. Premi &ldquo;Fai una copia&rdquo; per averne subito una.
+          </p>
+        ) : (
+          <ul className="sedute-list imp-copie">
+            {info.copie.map((c) => (
+              <li key={c.nome} className="riga-copia">
+                <div className="seduta-info">
+                  <span className="seduta-data">{quando(c.nome)}</span>
+                  <span className="seduta-meta">
+                    {peso(c.dimensione)}
+                    {c.nome.startsWith('prima-del-ripristino') && ' · prima di un ripristino'}
+                    {c.nome.startsWith('prima-della-migrazione') && ' · prima di un aggiornamento'}
+                  </span>
+                  {esiti[c.nome] === 'attesa' && (
+                    <span className="esito-copia">Controllo in corso…</span>
+                  )}
+                  {typeof esiti[c.nome] === 'object' && (
+                    <span
+                      className={
+                        (esiti[c.nome] as EsitoControllo).ok
+                          ? 'esito-copia esito-buono'
+                          : 'esito-copia esito-guasto'
+                      }
+                    >
+                      {(esiti[c.nome] as EsitoControllo).ok ? (
+                        <>
+                          <CircleCheck size={15} /> Si apre, e contiene{' '}
+                          {dentro(esiti[c.nome] as EsitoControllo)}.
+                        </>
+                      ) : (
+                        <>
+                          <CircleAlert size={15} /> {(esiti[c.nome] as EsitoControllo).messaggio}
+                        </>
+                      )}
+                    </span>
+                  )}
+                </div>
+                <span className="row-actions">
+                  <button
+                    title="Apre questa copia in disparte e controlla che sia leggibile"
+                    disabled={esiti[c.nome] === 'attesa'}
+                    onClick={() => void controlla(c.nome)}
+                  >
+                    <ShieldCheck size={18} /> Controlla
+                  </button>
+                  <button
+                    title="Riporta l'archivio a questa copia"
+                    onClick={() => void ripristina(c.nome)}
+                  >
+                    <RotateCcw size={18} /> Ripristina
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardImp>
+
+      <CardImp titolo="Copie di sicurezza">
         <RigaImp
           nome="Fai le copie automaticamente"
           descrizione="Una quando accedi e una quando chiudi il programma. Ogni copia contiene il database cifrato e il file delle chiavi: servono entrambi."
@@ -335,108 +444,6 @@ export default function PannelloBackup(): React.JSX.Element {
             )}
           </span>
         </RigaImp>
-        {(info.copiaFallita ||
-          info.inOneDrive ||
-          (info.inOneDrive && passwordDebole) ||
-          (info.inOneDrive && conDomanda)) && (
-          <div className="imp-avvisi">
-            {info.copiaFallita && (
-              <span className="esito-copia esito-guasto">
-                <CircleAlert size={15} /> L&apos;ultima copia automatica non è riuscita (
-                {new Date(info.copiaFallita.quando).toLocaleString('it-IT', {
-                  dateStyle: 'short',
-                  timeStyle: 'short'
-                })}
-                , {info.copiaFallita.messaggio}). Le copie di prima ci sono ancora. Prova «Fai una
-                copia» › «Qui, nella cartella delle copie»: se non riesce, controlla che la cartella
-                delle copie sia raggiungibile. Alla prossima chiusura riuscita questo avviso
-                sparisce.
-              </span>
-            )}
-            {info.inOneDrive && (
-              <span className="esito-copia esito-buono">
-                <Cloud size={15} /> Queste copie finiscono anche online, in OneDrive: se il computer
-                si rompe, i dati non si perdono.
-              </span>
-            )}
-            {info.inOneDrive && passwordDebole && (
-              <span className="esito-copia esito-guasto">
-                <CircleAlert size={15} /> Le copie stanno online e la tua password è corta o facile
-                da indovinare: chi si procurasse una copia potrebbe provarne quante vuole. Cambiala
-                da Impostazioni, in «Sicurezza»: meglio una frase di qualche parola.
-              </span>
-            )}
-            {info.inOneDrive && conDomanda && (
-              <span className="esito-copia esito-guasto">
-                <CircleAlert size={15} /> Hai una domanda di recupero, e le copie stanno online:
-                chi si procurasse quelle copie potrebbe provare a indovinare la risposta quante
-                volte vuole. Se preferisci, toglila da Impostazioni, in «Sicurezza»: la chiave di
-                recupero basta.
-              </span>
-            )}
-          </div>
-        )}
-      </CardImp>
-
-      <CardImp titolo="Copie fatte" nota={info.copie.length > 0 ? String(info.copie.length) : undefined}>
-        {info.copie.length === 0 ? (
-          <p className="hint imp-vuoto">
-            Nessuna copia ancora. Premi &ldquo;Fai una copia&rdquo; per averne subito una.
-          </p>
-        ) : (
-          <ul className="sedute-list imp-copie">
-            {info.copie.map((c) => (
-              <li key={c.nome} className="riga-copia">
-                <div className="seduta-info">
-                  <span className="seduta-data">{quando(c.nome)}</span>
-                  <span className="seduta-meta">
-                    {peso(c.dimensione)}
-                    {c.nome.startsWith('prima-del-ripristino') && ' · prima di un ripristino'}
-                    {c.nome.startsWith('prima-della-migrazione') && ' · prima di un aggiornamento'}
-                  </span>
-                  {esiti[c.nome] === 'attesa' && (
-                    <span className="esito-copia">Controllo in corso…</span>
-                  )}
-                  {typeof esiti[c.nome] === 'object' && (
-                    <span
-                      className={
-                        (esiti[c.nome] as EsitoControllo).ok
-                          ? 'esito-copia esito-buono'
-                          : 'esito-copia esito-guasto'
-                      }
-                    >
-                      {(esiti[c.nome] as EsitoControllo).ok ? (
-                        <>
-                          <CircleCheck size={15} /> Si apre, e contiene{' '}
-                          {dentro(esiti[c.nome] as EsitoControllo)}.
-                        </>
-                      ) : (
-                        <>
-                          <CircleAlert size={15} /> {(esiti[c.nome] as EsitoControllo).messaggio}
-                        </>
-                      )}
-                    </span>
-                  )}
-                </div>
-                <span className="row-actions">
-                  <button
-                    title="Apre questa copia in disparte e controlla che sia leggibile"
-                    disabled={esiti[c.nome] === 'attesa'}
-                    onClick={() => void controlla(c.nome)}
-                  >
-                    <ShieldCheck size={18} /> Controlla
-                  </button>
-                  <button
-                    title="Riporta l'archivio a questa copia"
-                    onClick={() => void ripristina(c.nome)}
-                  >
-                    <RotateCcw size={18} /> Ripristina
-                  </button>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
       </CardImp>
     </div>
   )

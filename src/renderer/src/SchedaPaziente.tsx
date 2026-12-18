@@ -12,6 +12,67 @@ import BarraFinestra from './components/BarraFinestra'
 // Una carta per esercizio dentro a una sezione colorata: si legge in piedi,
 // spesso da un metro di distanza, quindi il nome a sinistra e la dose in grande
 // a destra, sempre nello stesso posto; carico e recupero, piccoli, sotto la dose.
+type Esercizio = Dati['sezioni'][number]['esercizi'][number]
+
+// Il nome con le gambe (mono/bipodalico) e la variante accanto, sulla stessa riga.
+function TitoloEsercizio({ e }: { e: Esercizio }): React.JSX.Element {
+  const gambe = gambeTesto(e)
+  return (
+    <div className="titolo-es">
+      <span className="nome" title={e.nome}>
+        {e.nome}
+      </span>
+      {gambe && (
+        <span className="gambe-es" title={gambe.pieno}>
+          <span className="pieno">{gambe.pieno}</span>
+          <span className="ab">{gambe.corto}</span>
+        </span>
+      )}
+      {e.variante && (
+        <span className="variante-es" title={e.variante}>
+          {e.variante}
+        </span>
+      )}
+    </div>
+  )
+}
+
+// Lo stile «tabella»: l'intestazione una volta sola per sezione, poi solo numeri
+// incolonnati. Un dato che manca e' un trattino.
+function TabellaSezione({ esercizi }: { esercizi: Esercizio[] }): React.JSX.Element {
+  return (
+    <div className="tab-carta">
+      <table className="tab-scheda">
+        <thead>
+          <tr>
+            <th>Esercizio</th>
+            <th>Serie</th>
+            <th>Rip.</th>
+            <th>Carico</th>
+            <th>Rec.</th>
+          </tr>
+        </thead>
+        <tbody>
+          {esercizi.map((e, j) => {
+            const c = caselleDose(e)
+            return (
+              <tr key={j}>
+                <td>
+                  <TitoloEsercizio e={e} />
+                  {e.nota && <span className="nota-es">{e.nota}</span>}
+                </td>
+                {[c.serie, c.rip, c.carico, c.recupero].map((v, k) =>
+                  v ? <td key={k}>{v}</td> : <td key={k} className="vuoto">–</td>
+                )}
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 export default function SchedaPaziente({ sedutaId }: { sedutaId: number }): React.JSX.Element {
   const [dati, setDati] = useState<Dati | null>(null)
   const [errore, setErrore] = useState('')
@@ -78,33 +139,20 @@ export default function SchedaPaziente({ sedutaId }: { sedutaId: number }): Reac
             <h2>{sez.nome}</h2>
             {/* Una carta per esercizio, tutta su una riga: il nome con le gambe (mono/
                 bipodalico) e la variante accanto, la dose come frase, e carico e
-                recupero in due bolle di colore diverso. Sotto al nome c'e' solo la
+                recupero in due etichette a contorno. Sotto al nome c'e' solo la
                 nota, quando c'e'. Dove un dato manca non si scrive niente. */}
-            {sez.esercizi.map((e, j) => {
+            {dati.stile === 'tabella' ? (
+              <TabellaSezione esercizi={sez.esercizi} />
+            ) : (
+              sez.esercizi.map((e, j) => {
               const frase = fraseDose(e)
               const carico = intensitaTesto(e)
               const recupero = recuperoTesto(e)
-              const gambe = gambeTesto(e)
               const caselle = dati.stile === 'caselle' ? caselleDose(e) : null
               return (
                 <div className="esercizio-scheda" key={j}>
                   <div className="testa-es">
-                    <div className="titolo-es">
-                      <span className="nome" title={e.nome}>
-                        {e.nome}
-                        {gambe && (
-                          <span className="gambe-es" title={gambe.pieno}>
-                            <span className="pieno">{gambe.pieno}</span>
-                            <span className="ab">{gambe.corto}</span>
-                          </span>
-                        )}
-                      </span>
-                      {e.variante && (
-                        <span className="variante-es" title={e.variante}>
-                          {e.variante}
-                        </span>
-                      )}
-                    </div>
+                    <TitoloEsercizio e={e} />
                     {e.nota && <span className="nota-es">{e.nota}</span>}
                   </div>
                   {caselle ? (
@@ -155,7 +203,8 @@ export default function SchedaPaziente({ sedutaId }: { sedutaId: number }): Reac
                   )}
                 </div>
               )
-            })}
+            })
+            )}
           </section>
         ))
       )}

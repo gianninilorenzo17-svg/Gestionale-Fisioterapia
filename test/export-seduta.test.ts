@@ -62,9 +62,9 @@ test('Il monopodalico si legge accanto al nome, solo dove e\' segnato', async ()
     }
   ]
   // accanto al nome, in un colore suo, abbreviabile
-  assert.ok(generaHtml(pazExport, sedute).includes('<span class="nome">Squat<span class="gambe-es"><span class="pieno">Monopodalico</span><span class="ab">Mono</span></span></span>'))
+  assert.ok(generaHtml(pazExport, sedute).includes('<span class="nome">Squat</span><span class="gambe-es"><span class="pieno">Monopodalico</span><span class="ab">Mono</span></span>'))
   assert.equal(generaHtml(pazExport, sedute).split('class="gambe-es"').length - 1, 1, 'solo l\'esercizio segnato')
-  assert.ok(generaHtml(pazExport, sedute, true).includes('<span class="nome">Squat<span class="gambe-es">'))
+  assert.ok(generaHtml(pazExport, sedute, true).includes('<span class="nome">Squat</span><span class="gambe-es">'))
   const { default: JSZip } = await import('jszip')
   const zip = await JSZip.loadAsync(await generaDocx(pazExport, sedute))
   assert.ok((await zip.file('word/document.xml')!.async('string')).includes('Squat monopodalico'))
@@ -248,6 +248,27 @@ test('Lo stile della dose e\' indipendente fra scheda senza e con immagini', asy
     // un valore sconosciuto torna alle bolle
     impostaStileCorrente('con', 'altro')
     assert.ok(generaHtml(pazExport, conFoto, true).includes('class="frase-scheda"'))
+  } finally {
+    impostaStileCorrente('senza', 'bolle')
+    impostaStileCorrente('con', 'bolle')
+  }
+})
+
+// Lo stile «tabella»: una tabella per sezione, intestazione una volta sola, un trattino dove
+// il dato manca; funziona con e senza immagini.
+test('Lo stile tabella: una tabella per sezione, con e senza immagini', async () => {
+  const { impostaStileCorrente } = await import('../src/shared/stile-scheda')
+  try {
+    impostaStileCorrente('senza', 'tabella')
+    impostaStileCorrente('con', 'tabella')
+    for (const illustrata of [false, true]) {
+      const html = generaHtml(pazExport, conFoto, illustrata)
+      assert.ok(html.includes('<table class="tab-scheda">'), 'la tabella c\'e\'')
+      assert.ok(!html.includes('class="frase-scheda"') && !html.includes('class="caselle-scheda"'))
+      const intestazioni = html.split('<th>Serie</th>').length - 1
+      const sezioni = html.split('class="tab-carta"').length - 1
+      assert.equal(intestazioni, sezioni, 'una sola intestazione per sezione')
+    }
   } finally {
     impostaStileCorrente('senza', 'bolle')
     impostaStileCorrente('con', 'bolle')

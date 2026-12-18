@@ -20,7 +20,22 @@ function AnteprimaStile({ stile }: { stile: StileScheda }): React.JSX.Element {
         <span className="imp-stile-bolle">
           <span>3 serie da 8 rip.</span>
           <i>20 kg</i>
-          <i className="sabbia">90″</i>
+          <i>90″</i>
+        </span>
+      ) : stile === 'tabella' ? (
+        <span className="imp-stile-tabella">
+          <span>
+            <small>Serie</small>
+            <small>Rip.</small>
+            <small>Carico</small>
+            <small>Rec.</small>
+          </span>
+          <span>
+            <b>3</b>
+            <b>8</b>
+            <b>20</b>
+            <b>90″</b>
+          </span>
         </span>
       ) : (
         <span className="imp-stile-caselle">

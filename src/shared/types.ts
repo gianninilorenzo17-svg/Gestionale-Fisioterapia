@@ -1114,7 +1114,7 @@ export interface SchedaPaziente {
   note: string | null
   sezioni: { nome: string; colore: ColoreSezione; esercizi: EsercizioScheda[] }[]
   // Come si scrive la dose (scelto in Impostazioni > Aspetto).
-  stile?: 'bolle' | 'caselle'
+  stile?: 'bolle' | 'caselle' | 'tabella'
 }
 
 export interface Bioimmagine {

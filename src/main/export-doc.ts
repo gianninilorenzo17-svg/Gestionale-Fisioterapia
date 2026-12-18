@@ -7,6 +7,7 @@ import { caselleDose, fraseDose, gambeTesto } from '../shared/scheda-riga'
 import { stileScheda, type StileScheda } from '../shared/stile-scheda'
 import { esc } from './html'
 import { leggiProfilo, righeProfilo, testoIscrizione } from './profilo'
+import type { Profilo } from '../shared/types'
 import { LINK_WEB } from './validazione'
 import {
   caricoTesto,
@@ -95,8 +96,12 @@ function infoPaziente(p: DatiPazienteExport): string[] {
 // Sul foglio che va al paziente (`schedaPaziente`) ci sono solo nome e
 // qualifica. L'iscrizione all'Ordine sta in fondo a destra della riga del
 // nome, se nel profilo e' acceso l'interruttore.
-export function intestazioneHtml(colore: string, schedaPaziente = false): string {
-  const profilo = leggiProfilo()
+export function intestazioneHtml(
+  colore: string,
+  schedaPaziente = false,
+  // di norma quello salvato; l'anteprima del profilo passa quello che si sta scrivendo
+  profilo: Profilo = leggiProfilo()
+): string {
   const { chi, dove } = righeProfilo(profilo, schedaPaziente)
   const iscrizione = profilo.iscrizione_in_scheda === 0 ? '' : testoIscrizione(profilo.numero_iscrizione)
   if (chi === '' && dove === '' && iscrizione === '') return ''
@@ -153,7 +158,8 @@ export function generaHtml(
   type RigaEs = DatiSedutaExport['sezioni'][number]['esercizi'][number]
 
   // La dose, scritta nello stile scelto in Impostazioni > Aspetto:
-  // «bolle» (frase + due bolle colorate) o «caselle» (quattro caselle bianche).
+  // «bolle» (frase + carico e recupero in due etichette a contorno) o «caselle»
+  // (quattro caselle bianche). Lo stile «tabella» e' a parte: vedi `tabella`.
   const doseHtml = (e: RigaEs, stile: StileScheda): string => {
     if (stile === 'caselle') {
       const c = caselleDose(e)
@@ -196,11 +202,11 @@ export function generaHtml(
   const titolo = (e: RigaEs): string => {
     const gambe = gambeTesto(e)
     const v = e.variante?.trim()
-    return `<div class="titolo-es"><span class="nome">${esc(e.nome)}${
+    return `<div class="titolo-es"><span class="nome">${esc(e.nome)}</span>${
       gambe
         ? `<span class="gambe-es"><span class="pieno">${gambe.pieno}</span><span class="ab">${gambe.corto}</span></span>`
         : ''
-    }</span>${v ? `<span class="variante-es">${esc(v)}</span>` : ''}</div>`
+    }${v ? `<span class="variante-es">${esc(v)}</span>` : ''}</div>`
   }
 
   // Una carta per esercizio, come nella finestra e tutta su una riga: il nome con
@@ -218,6 +224,31 @@ export function generaHtml(
         </div>`
       )
       .join('')
+
+  // Lo stile «tabella»: una tabella per sezione, l'intestazione (Serie, Rip.,
+  // Carico, Rec.) scritta una volta sola e poi solo numeri incolonnati. Con le
+  // immagini la foto sta a sinistra del nome, e sotto restano spiegazione, nota
+  // e video. Dove un dato manca c'e' un trattino.
+  const tabella = (esercizi: RigaEs[], conFoto: boolean): string => {
+    const cella = (v: string | null): string =>
+      v ? `<td>${esc(v)}</td>` : '<td class="vuoto">–</td>'
+    return `<div class="tab-carta"><table class="tab-scheda">
+      <thead><tr><th>Esercizio</th><th>Serie</th><th>Rip.</th><th>Carico</th><th>Rec.</th></tr></thead>
+      <tbody>${esercizi
+        .map((e) => {
+          const c = caselleDose(e)
+          return `<tr><td><div class="tab-nome">${
+            conFoto && e.immagine ? `<div class="tab-foto"><img src="${esc(e.immagine)}" alt=""></div>` : ''
+          }<div class="tab-testo">${titolo(e)}${
+            conFoto && e.nota_tecnica ? `<div class="come">${comeScritto(e.nota_tecnica)}</div>` : ''
+          }${e.nota ? `<div class="nota-es">${comeScritto(e.nota)}</div>` : ''}${
+            conFoto && e.link && LINK_WEB.test(e.link)
+              ? `<a class="video" href="${esc(e.link)}">Guarda il video</a>`
+              : ''
+          }</div></div></td>${cella(c.serie)}${cella(c.rip)}${cella(c.carico)}${cella(c.recupero)}</tr>`
+        })
+        .join('')}</tbody></table></div>`
+  }
 
   // La scheda con le immagini e' la stessa carta con la foto a sinistra: nome e
   // dose sulla prima riga, sotto la spiegazione, la nota e il video. La dose segue
@@ -249,7 +280,15 @@ export function generaHtml(
           (sez) => `
       <div class="sezione-scheda colore-${coloreSezione(sez.nome ?? '', sez.obiettivo)}">
       ${sez.nome ? `<h3><span class="fascetta">${esc(sez.nome)}</span></h3>` : ''}
-      ${illustrata ? schede(sez.esercizi) : carte(sez.esercizi)}
+      ${
+        illustrata
+          ? stileScheda('con') === 'tabella'
+            ? tabella(sez.esercizi, true)
+            : schede(sez.esercizi)
+          : stileScheda('senza') === 'tabella'
+            ? tabella(sez.esercizi, false)
+            : carte(sez.esercizi)
+      }
       </div>`
         )
         .join('')}
@@ -321,7 +360,7 @@ export function generaHtml(
                             font-size: 12.5px; line-height: 1.3; display: -webkit-box;
                             -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
                             overflow-wrap: break-word; }
-  .esercizio-scheda .gambe-es { margin-left: 5px; font-size: 10.5px; font-weight: 700; color: #8a4fa0;
+  .esercizio-scheda .gambe-es { flex: none; font-size: 10.5px; font-weight: 700; color: #8a4fa0;
                                 white-space: nowrap; }
   .esercizio-scheda .gambe-es .ab { display: none; }
   .esercizio-scheda .variante-es { flex: none; max-width: 45%; font-size: 10.5px; font-weight: 700;
@@ -333,13 +372,31 @@ export function generaHtml(
   .esercizio-scheda .frase-scheda b { color: var(--c); font-size: 13.5px; font-weight: 700; }
   .esercizio-scheda .frase-scheda .corta { display: none; }
   .bolle-scheda { flex: none; display: flex; gap: 5px; }
-  .bolla { display: inline-flex; align-items: baseline; gap: 4px; padding: 3px 9px; border-radius: 999px;
-           font-size: 11px; white-space: nowrap;
-           -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .bolla small { font-size: 10px; opacity: 0.8; }
-  .bolla b { font-size: 11.5px; font-weight: 700; }
-  .bolla.carico { background: #e1ecf7; color: #2f6a9a; }
-  .bolla.recupero { background: #f6e8c8; color: #8a5f12; }
+  /* Carico e recupero: etichette a contorno sottile, un solo colore. */
+  .bolla { display: inline-flex; align-items: baseline; gap: 4px; padding: 2px 8px; border-radius: 6px;
+           border: 1px solid #cfd4db; font-size: 11px; white-space: nowrap; color: #1f2937; }
+  .bolla small { font-size: 9.5px; color: #6b7280; }
+  .bolla b { font-size: 11.5px; font-weight: 600; }
+  /* Lo stile «tabella»: una carta bianca per sezione, intestazione scritta una volta. */
+  .tab-carta { background: #fff; border-radius: 7px; padding: 6px 11px 3px; margin-bottom: 6px; }
+  table.tab-scheda { width: 100%; border-collapse: collapse; }
+  .tab-scheda th { border: 0; background: none; padding: 2px 6px 5px; font-size: 8.5px; letter-spacing: 0.06em;
+                   text-transform: uppercase; color: #6b7280; font-weight: 600; text-align: center; width: 13%; }
+  .tab-scheda th:first-child { text-align: left; width: auto; }
+  .tab-scheda td { border: 0; border-top: 1px solid #ece8df; padding: 7px 6px; vertical-align: middle;
+                   text-align: center; font-size: 12.5px; font-weight: 700; white-space: nowrap;
+                   font-variant-numeric: tabular-nums; }
+  .tab-scheda td:first-child { text-align: left; white-space: normal; font-weight: 400; }
+  .tab-scheda td.vuoto { color: #c4c8ce; font-weight: 400; }
+  .tab-scheda tr { break-inside: avoid; page-break-inside: avoid; }
+  .tab-nome { display: flex; align-items: center; gap: 10px; }
+  .tab-foto { flex: none; width: 110px; height: 82px; background: #fff; border-radius: 6px; overflow: hidden; }
+  .tab-foto img { width: 110px; height: 82px; object-fit: contain; display: block; }
+  .tab-testo { flex: 1 1 0; min-width: 0; }
+  .tab-testo .come { color: #555b66; margin-top: 4px; font-size: 11px; font-weight: 400; white-space: pre-wrap; }
+  .tab-testo .nota-es { color: #555b66; margin-top: 3px; font-size: 11px; font-style: italic;
+                        font-weight: 400; white-space: pre-wrap; }
+  .tab-testo .video { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 600; color: ${accento}; }
   .caselle-scheda { flex: none; display: flex; gap: 4px; }
   .casella { min-width: 44px; padding: 3px 6px; text-align: center; background: #fff;
              border: 1px solid #d5dae1; border-radius: 6px; }

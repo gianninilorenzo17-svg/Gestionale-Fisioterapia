@@ -301,26 +301,64 @@
   white-space: nowrap;
 }
 
+/* Il percorso in miniatura, come nel Quadro: una linea sottile con un pallino per
+   fase. Pieni i pallini delle fasi fatte e di quella in corso (con l'alone),
+   vuoti quelli che mancano; la linea e' piena fin dove si e' arrivati. */
 .fase-mini {
   display: flex;
-  gap: 3px;
+  align-items: center;
+  padding: 4px 6px 4px 0;
 }
 
 .fase-mini i {
-  flex: 0 1 18px;
-  min-width: 6px;
+  position: relative;
+  flex: 0 1 30px;
+  min-width: 16px;
+  height: 14px;
+}
+
+.fase-mini i::before {
+  content: '';
+  position: absolute;
+  top: 5.5px;
+  left: 0;
+  right: 7px;
   height: 3px;
-  border-radius: 2px;
   background: var(--border);
 }
 
-.fase-mini i.f {
+.fase-mini i:first-child::before {
+  display: none;
+}
+
+.fase-mini i::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--border-forte);
+  background: var(--surface);
+}
+
+.fase-mini i.f::before,
+.fase-mini i.o::before {
   background: var(--accent);
 }
 
-.fase-mini i.o {
+.fase-mini i.f::after {
+  border-color: var(--accent);
   background: var(--accent);
-  opacity: 0.45;
+}
+
+/* quella di adesso: anello pieno con l'alone */
+.fase-mini i.o::after {
+  border: 3px solid var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .pillola {

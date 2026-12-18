@@ -58,8 +58,9 @@ export function SchedaDati(): React.JSX.Element {
 
   return (
     <div className="imp-colonna">
-      {/* Prima le copie di sicurezza: sono la cosa che conta. Poi dove vivono i
-          file, e in fondo le cose che si toccano solo quando qualcosa non va. */}
+      {/* Prima le copie di sicurezza (stato, avvisi, elenco, impostazioni): sono la
+          cosa che conta. Poi dove vivono i file, le cose che si toccano solo quando
+          qualcosa non va, e in fondo il cestino. */}
       <PannelloBackup />
 
       <CardImp titolo="Dove stanno i file">
@@ -98,11 +99,7 @@ export function SchedaDati(): React.JSX.Element {
         </RigaImp>
       </CardImp>
 
-      <section className="imp-card imp-cestino">
-        <SchedaCestino />
-      </section>
-
-      <CardImp titolo="Quando qualcosa non va">
+      <CardImp titolo="Controllo e riparazione">
         <RigaImp
           nome="Controllo dell'archivio"
           descrizione="Controlla che il file dell'archivio non si sia rovinato e che i collegamenti fra le schede siano interi. Da fare dopo uno spegnimento brutto del computer."
@@ -133,6 +130,10 @@ export function SchedaDati(): React.JSX.Element {
           </button>
         </RigaImp>
       </CardImp>
+
+      <section className="imp-card imp-cestino">
+        <SchedaCestino />
+      </section>
     </div>
   )
 }

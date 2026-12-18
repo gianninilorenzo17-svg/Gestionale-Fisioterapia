@@ -30,8 +30,8 @@ function quantoFa(data: string | null): string {
   return mesi < 12 ? `${mesi} mesi fa` : mesi < 24 ? 'più di un anno fa' : `${Math.floor(mesi / 12)} anni fa`
 }
 
-// La fase sul percorso: una barretta con un segmento per fase, pieni quelli
-// passati e piu' chiaro quello di adesso. Niente se il paziente non ha un percorso.
+// La fase sul percorso: una linea con un pallino per fase, pieni quelli
+// passati e quello di adesso (anello con l'alone). Niente se il paziente non ha un percorso.
 function FaseMini({ p }: { p: PazienteDettaglio }): React.JSX.Element {
   const n = Math.min(p.fasi_totali ?? 0, 12)
   const posto = p.fase_posto ?? 0

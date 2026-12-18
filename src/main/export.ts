@@ -20,8 +20,10 @@ import {
 import { generaReportScreening, type DatiReport } from './report-screening'
 import { generaReportPedana } from './report-pedana'
 import { generaCertificatoHtml } from './certificato'
+import { intestazioneHtml } from './export-doc'
+import { coloriTema } from '../shared/temi'
 import { elencoSedute } from './elenco-sedute'
-import type { CertificatoInput, SezioneCartella } from '../shared/types'
+import type { CertificatoInput, Profilo, SezioneCartella } from '../shared/types'
 import {
   generaDocx,
   generaHtml,
@@ -290,6 +292,74 @@ export async function apriAnteprimaCartella(
   zoomabile(win)
   win.on('closed', () => anteprimeAperte.delete(pazienteId))
   anteprimeAperte.set(pazienteId, win)
+  win.once('ready-to-show', () => win.show())
+  await win.loadFile(tmp)
+  eliminaTemporaneoPresto(tmp)
+}
+
+// Anteprima dell'intestazione del profilo: la pagina vera, a grandezza naturale,
+// con la stessa intestazione dei documenti (`intestazioneHtml`) e il corpo
+// segnato da righe. Si vede com'esce sulla cartella e sui report, e com'esce
+// sulla scheda per il paziente. I dati sono quelli che si stanno scrivendo,
+// anche se non ancora salvati.
+let anteprimaProfiloAperta: BrowserWindow | null = null
+
+export function htmlAnteprimaProfilo(profilo: Profilo): string {
+  const { accento } = coloriTema()
+  const foglio = (titolo: string, intestazione: string): string => `
+    <section class="anteprima-foglio">
+      <h2 class="anteprima-titolo">${esc(titolo)}</h2>
+      <div class="pagina">
+        ${intestazione || '<p class="vuoto">Con questi dati il foglio esce senza intestazione.</p>'}
+        <div class="righe"><i style="width:40%"></i><i></i><i style="width:90%"></i><i style="width:75%"></i><i></i><i style="width:60%"></i></div>
+      </div>
+    </section>`
+  return `<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Anteprima intestazione</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #e9e6df; margin: 0; padding: 24px 0; color: #1f2937; }
+    .anteprima-foglio { width: 210mm; margin: 0 auto 28px; }
+    .anteprima-titolo { font-size: 13px; font-weight: 600; margin: 0 0 8px; color: #5a554b; }
+    .pagina { background: #fff; padding: 18mm 15mm 30mm; box-shadow: 0 2px 10px rgba(0,0,0,.15); min-height: 90mm; }
+    .vuoto { font-size: 12px; color: #6b7280; margin: 0 0 14px; font-style: italic; }
+    .righe i { display: block; height: 7px; margin: 10px 0; border-radius: 3px; background: #eee9e0; }
+  </style></head><body>
+  ${foglio('Cartella e report', intestazioneHtml(accento, false, profilo))}
+  ${foglio('Scheda illustrata per il paziente', intestazioneHtml(accento, true, profilo))}
+  </body></html>`
+}
+
+export async function apriAnteprimaProfilo(profilo: Profilo): Promise<void> {
+  const titolo = 'Anteprima intestazione'
+  const tmp = await scriviTemporaneo('.html', conBarra(htmlAnteprimaProfilo(profilo), titolo, coloriBarraAdesso()))
+  const gia = anteprimaProfiloAperta
+  if (gia && !gia.isDestroyed()) {
+    await gia.loadFile(tmp)
+    gia.focus()
+    eliminaTemporaneoPresto(tmp)
+    return
+  }
+  const win = new BrowserWindow({
+    width: 900,
+    height: 900,
+    show: false,
+    backgroundColor: '#e9e6df',
+    title: titolo,
+    autoHideMenuBar: true,
+    ...barraDisegnata(),
+    icon: icona,
+    webPreferences: {
+      sandbox: true,
+      preload: PONTE_FINESTRA,
+      partition: sessioneSeparata('profilo-anteprima')
+    }
+  })
+  win.on('page-title-updated', (e) => e.preventDefault())
+  chiudiConEsc(win)
+  zoomabile(win)
+  win.on('closed', () => {
+    anteprimaProfiloAperta = null
+  })
+  anteprimaProfiloAperta = win
   win.once('ready-to-show', () => win.show())
   await win.loadFile(tmp)
   eliminaTemporaneoPresto(tmp)

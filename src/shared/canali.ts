@@ -208,6 +208,8 @@ export interface Canali {
   'segni:dellaSeduta': (sedutaId: number) => { segno_id: number; valore: number }[]
   'profilo:leggi': () => Profilo
   'profilo:salva': (p: Profilo) => void
+  // Apre in una finestra l'intestazione come uscirebbe sui fogli, con i dati che si stanno scrivendo.
+  'profilo:anteprima': (p: Profilo) => void
   'registro:ultimi': () => string
   'registro:apri': () => void
   'ricerca:cerca': (testo: string) => RisultatoRicerca[]
@@ -665,7 +667,8 @@ export const MAPPA_API = {
   // Chi firma i fogli: nome, qualifica e contatti in cima ai documenti.
   profilo: {
     leggi: 'profilo:leggi',
-    salva: 'profilo:salva'
+    salva: 'profilo:salva',
+    anteprima: 'profilo:anteprima'
   },
   // Il registro degli errori: solo nomi di operazioni e messaggi, niente dati.
   registro: {

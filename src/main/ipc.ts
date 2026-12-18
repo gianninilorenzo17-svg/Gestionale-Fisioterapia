@@ -255,6 +255,7 @@ import {
 } from './auth'
 import {
   apriAnteprimaCartella,
+  apriAnteprimaProfilo,
   apriAnteprimaRelazione,
   apriAnteprimaReport,
   apriAnteprimaReportPedana,
@@ -848,6 +849,7 @@ export function registerIpc(): void {
   // ---- Chi firma i fogli stampati ----
   handle('profilo:leggi', () => leggiProfilo())
   handle('profilo:salva', (p: Profilo) => salvaProfilo(p))
+  handle('profilo:anteprima', (p: Profilo) => apriAnteprimaProfilo(p))
 
   // ---- Bozza della seduta in costruzione ----
   handle('bozze:leggi', (pazienteId: number) => leggiBozza(pazienteId))

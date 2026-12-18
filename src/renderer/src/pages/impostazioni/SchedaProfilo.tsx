@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Profilo } from '../../../../shared/types'
 import IndicatoreSalvataggio from '../../components/IndicatoreSalvataggio'
 import { useSalvataggio } from '../../salvataggio'
-import { IdCard } from 'lucide-react'
+import { Eye, IdCard } from 'lucide-react'
 import { toast, toastErrore } from '../../components/Toast'
 import { errMsg } from '../../lib'
 import { daPrecarico, ricorda } from '../../precarico'
@@ -83,32 +83,18 @@ export function SchedaProfilo(): React.JSX.Element {
   }
   salvataggio.funzione.current = salva
 
-  // L'anteprima e' la stessa cosa che finisce in cima al foglio: cosi' si vede
-  // subito com'e' venuta, senza stampare per scoprirlo.
-  const chi = [profilo.nome, profilo.qualifica].filter(Boolean).join(' · ')
-  // Nell'anteprima la riga c'e' appena si accende l'interruttore, anche prima
-  // di aver scritto il numero: cosi' si vede dove andra' a finire.
-  const iscrizione = `Iscritto all'OFI di Siena n. ${profilo.numero_iscrizione?.trim() || '…'}`
-  const dove = [
-    profilo.studio,
-    profilo.indirizzo,
-    profilo.codice_fiscale ? `C.F. ${profilo.codice_fiscale}` : null,
-    profilo.partita_iva ? `P. IVA ${profilo.partita_iva}` : null,
-    profilo.telefono,
-    profilo.email
-  ]
-    .filter(Boolean)
-    .join(' · ')
-
-  const vuoto = chi === '' && dove === '' && profilo.iscrizione_in_scheda === 0
+  // L'anteprima vera si apre in una finestra: usa i dati scritti qui, anche se
+  // non ancora salvati.
+  const anteprima = (): void => {
+    void window.api.profilo.anteprima(profilo).catch((e) => toastErrore(errMsg(e)))
+  }
 
   return (
     <div className="imp-profilo">
       <div className="imp-colonna">
         <p className="imp-intro">
-          Nome, qualifica, dati fiscali e contatti compaiono in cima a quello che stampi: cartella e
-          report; il certificato di presenza li prende da qui. Sulla scheda illustrata per il
-          paziente restano solo nome e qualifica. Lascia vuoto quello che non ti serve.
+          Compaiono in cima a cartella, report e certificato. Sulla scheda per il paziente restano
+          solo nome e qualifica. Lascia vuoto quello che non serve.
         </p>
         {GRUPPI_PROFILO.map((g) => (
           <CardImp key={g.titolo} titolo={g.titolo}>
@@ -142,12 +128,20 @@ export function SchedaProfilo(): React.JSX.Element {
                   Scrivi l&apos;iscrizione all&apos;OFI di Siena in cima ai fogli
                 </label>
               )}
+              {g.titolo === 'Chi sei' && (
+                <p className="hint imp-campo-largo" style={{ margin: '-6px 0 0 28px' }}>
+                  Sul certificato di presenza compare sempre.
+                </p>
+              )}
             </div>
           </CardImp>
         ))}
 
         <div className="modal-actions">
           <IndicatoreSalvataggio stato={salvataggio.stato} errore={salvataggio.errore} />
+          <button onClick={anteprima} title="Apre l'intestazione come uscirà sui fogli, a grandezza naturale">
+            <Eye size={16} /> Anteprima
+          </button>
           <button
             className="primary"
             disabled={salvato || salvataggio.stato === 'salvo'}
@@ -157,34 +151,6 @@ export function SchedaProfilo(): React.JSX.Element {
           </button>
         </div>
       </div>
-
-      {/* L'anteprima sta di fianco e si scrive mentre si compila: si vede subito
-          come usciranno i fogli, senza stampare per scoprirlo. Con poco spazio
-          scende sotto i campi. */}
-      <aside className="imp-foglio" aria-label="Anteprima dei fogli">
-        <span className="hint">Così escono i fogli</span>
-        <div className="foglio-finto">
-          {vuoto ? (
-            <div className="riga-dove">Compila i campi: l&apos;intestazione si scrive qui.</div>
-          ) : (
-            <>
-              <div className="riga-chi-con-iscrizione">
-                <div className="riga-chi">{chi}</div>
-                {profilo.iscrizione_in_scheda !== 0 && (
-                  <div className="riga-iscrizione">{iscrizione}</div>
-                )}
-              </div>
-              {dove !== '' && <div className="riga-dove">{dove}</div>}
-            </>
-          )}
-          <div className="foglio-righe" aria-hidden="true">
-            <i style={{ width: '55%' }} />
-            <i />
-            <i style={{ width: '85%' }} />
-            <i style={{ width: '70%' }} />
-          </div>
-        </div>
-      </aside>
     </div>
   )
 }
