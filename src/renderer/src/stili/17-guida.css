@@ -255,3 +255,107 @@
     grid-row: 1 / span 2;
   }
 }
+
+/* La home: i compiti, i guai e poi l'elenco di tutti gli argomenti. */
+.guida-gruppo {
+  margin: 14px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.guida-compiti,
+.guida-guai {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.guida-compito,
+.guida-guaio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.guida-compito:hover,
+.guida-compito:focus-visible,
+.guida-guaio:hover,
+.guida-guaio:focus-visible {
+  border-color: var(--accent);
+}
+
+.guida-compito b,
+.guida-guaio b {
+  display: block;
+  font-size: 14px;
+}
+
+.guida-compito small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--text-dim);
+}
+
+.guida-icona {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  background: var(--accent-soft);
+  border-radius: 10px;
+}
+
+.guida-guaio .guida-icona {
+  width: 30px;
+  height: 30px;
+  font-size: 15px;
+}
+
+/* La pagina di un argomento, al posto della finestra di prima. */
+.guida-indietro {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.guida-pagina h2 {
+  margin: 4px 0 2px;
+}
+
+.guida-perche {
+  color: var(--text-dim);
+  max-width: 62ch;
+}
+
+.guida-compito,
+.guida-guaio {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-wrap: normal;
+}
+
+.guida .guida-gruppo {
+  padding: 0;
+  border: 0;
+}
+
+.guida-indietro {
+  flex-wrap: nowrap;
+}

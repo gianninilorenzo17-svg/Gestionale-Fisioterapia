@@ -3,6 +3,7 @@
 // sia fatta come le altre e che nessuna si perda per strada.
 import { describe, expect, it } from 'vitest'
 import { ARGOMENTI } from '../src/renderer/src/pages/impostazioni/guida/contenuti'
+import { COSA_VUOI_FARE, SE_QUALCOSA_NON_VA } from '../src/renderer/src/pages/impostazioni/guida/compiti'
 import type { ArgomentoGuida } from '../src/renderer/src/pages/impostazioni/guida/modello'
 import {
   cercaArgomenti,
@@ -190,5 +191,15 @@ describe('contenuti della guida', () => {
         'dati'
       ])
     )
+  })
+})
+
+describe('compiti della home', () => {
+  it('ogni compito rimanda a una domanda che esiste', () => {
+    for (const c of [...COSA_VUOI_FARE, ...SE_QUALCOSA_NON_VA]) {
+      const a = ARGOMENTI.find((x) => x.id === c.argomento)
+      expect(a, c.titolo).toBeDefined()
+      expect(a?.blocchi.map((b) => b.titolo), c.titolo).toContain(c.blocco)
+    }
   })
 })

@@ -51,20 +51,25 @@ test('impostazioni: ogni scheda si apre', async () => {
     await expect(pagina.locator('.guida-testo')).toHaveCount(0)
     await pagina.screenshot({ path: join(FOTO, '16-impostazioni-guida.png'), fullPage: true })
 
-    // un clic su un titolo apre la finestra con quell'argomento
+    // la home ha i compiti; un clic porta alla domanda giusta, aperta
+    await pagina.getByRole('button', { name: /Fare o ripristinare una copia/ }).click()
+    await expect(pagina.locator('.guida-blocco[open]')).toHaveCount(1)
+    await expect(pagina.locator('.guida-blocco[open] summary')).toHaveText('Le copie di sicurezza')
+    await pagina.getByRole('button', { name: /Tutta la guida/ }).click()
+
+    // un clic su un titolo apre la pagina con quell'argomento
     await pagina.getByRole('button', { name: /Dati, copie e chiave di recupero/ }).click()
     await expect(pagina.getByRole('heading', { name: 'Dati, copie e chiave di recupero' })).toBeVisible()
     await expect(pagina.getByText('Se il computer si rompe', { exact: true })).toBeVisible()
-    // l'entrata della finestra dura un attimo: lo scatto parte a cose ferme
     await pagina.waitForTimeout(400)
     await pagina.screenshot({ path: join(FOTO, '16b-impostazioni-guida-aperta.png'), fullPage: true })
-    // Esc chiude la finestra
+    // Esc torna all'elenco
     await pagina.keyboard.press('Escape')
     await expect(pagina.locator('.guida-testo')).toHaveCount(0)
-    // anche il pulsante Chiudi
+    // anche «Tutta la guida»
     await pagina.getByRole('button', { name: /Esercizi in libreria/ }).click()
     await expect(pagina.locator('.guida-testo')).toBeVisible()
-    await pagina.locator('.modal-guida').getByRole('button', { name: 'Chiudi' }).click()
+    await pagina.getByRole('button', { name: /Tutta la guida/ }).click()
     await expect(pagina.locator('.guida-testo')).toHaveCount(0)
 
     // si cerca: l'elenco si restringe e si apre la voce che si sceglie
@@ -74,7 +79,7 @@ test('impostazioni: ogni scheda si apre', async () => {
     await pagina.getByRole('button', { name: /Dose per seduta e per settimana/ }).click()
     await expect(pagina.getByRole('heading', { name: 'Dose per seduta e per settimana' })).toBeVisible()
     await pagina.screenshot({ path: join(FOTO, '17-impostazioni-guida-ricerca.png'), fullPage: true })
-    await pagina.locator('.modal-guida').getByRole('button', { name: 'Chiudi' }).click()
+    await pagina.getByRole('button', { name: /Tutta la guida/ }).click()
     await campo.fill('zzzz')
     await expect(pagina.getByText('Nessun argomento parla di', { exact: false })).toBeVisible()
     // Esc svuota la ricerca e riporta l'elenco intero

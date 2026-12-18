@@ -3,7 +3,7 @@ import { ChevronRight, Search, X } from 'lucide-react'
 import type { ArgomentoGuida, ElementoGuida } from './guida/modello'
 import { ARGOMENTI } from './guida/contenuti'
 import { cercaArgomenti, evidenzia, paroleCercate, vociPercorso } from './guida/ricerca'
-import Modale from '../../components/Modale'
+import { COSA_VUOI_FARE, SE_QUALCOSA_NON_VA, type CompitoGuida } from './guida/compiti'
 import { useScorciatoie } from '../../scorciatoie'
 
 // La guida: per le funzioni che si usano di rado e si dimenticano. Un elenco di
@@ -94,6 +94,17 @@ function Elemento({
 export function SchedaGuida(): React.JSX.Element {
   const [ricerca, setRicerca] = useState('')
   const [apertoId, setApertoId] = useState<string | null>(null)
+  // la domanda da aprire quando si arriva da un compito della home
+  const [bloccoScelto, setBloccoScelto] = useState<string | null>(null)
+  const apri = (id: string, blocco: string | null = null): void => {
+    setApertoId(id)
+    setBloccoScelto(blocco)
+    window.scrollTo?.(0, 0)
+  }
+  const chiudi = (): void => {
+    setApertoId(null)
+    setBloccoScelto(null)
+  }
 
   const trovati = useMemo(() => cercaArgomenti(ARGOMENTI, ricerca), [ricerca])
   const parole = useMemo(() => paroleCercate(ricerca), [ricerca])
@@ -103,17 +114,69 @@ export function SchedaGuida(): React.JSX.Element {
   // le parole cercate
   const daAprire = useMemo(
     () =>
-      (aperto?.blocchi ?? [])
+      bloccoScelto != null && parole.length === 0
+        ? [bloccoScelto]
+        : (aperto?.blocchi ?? [])
         .filter((b) =>
           [b.titolo, ...b.elementi.flatMap(testiDi)].some((t) =>
             evidenzia(t, parole).some(([, trovato]) => trovato)
           )
         )
         .map((b) => b.titolo),
-    [aperto, parole]
+    [aperto, parole, bloccoScelto]
   )
 
-  useScorciatoie([{ tasto: 'Escape', azione: () => setApertoId(null), attiva: aperto != null }])
+  useScorciatoie([{ tasto: 'Escape', azione: chiudi, attiva: aperto != null }])
+
+  const compito = (c: CompitoGuida, guaio = false): React.JSX.Element => (
+    <button
+      key={c.titolo}
+      className={guaio ? 'guida-guaio' : 'guida-compito'}
+      onClick={() => apri(c.argomento, c.blocco)}
+    >
+      <span className="guida-icona" aria-hidden="true">
+        {c.icona}
+      </span>
+      <span>
+        <b>{c.titolo}</b>
+        {c.breve && <small>{c.breve}</small>}
+      </span>
+    </button>
+  )
+
+  if (aperto) {
+    return (
+      <section className="card guida">
+        <button className="guida-indietro" onClick={chiudi}>
+          ‹ Tutta la guida
+        </button>
+        <div className="guida-testo guida-pagina">
+          <h2>{aperto.titolo}</h2>
+          <p className="guida-perche">{aperto.breve}</p>
+          {aperto.blocchi.map((b, n) => (
+            <details
+              key={`${aperto.id} ${b.titolo}`}
+              className="guida-blocco"
+              open={daAprire.length > 0 ? daAprire.includes(b.titolo) : n === 0}
+            >
+              <summary>
+                <span>
+                  <Testo testo={b.titolo} parole={parole} />
+                </span>
+              </summary>
+              <div className="guida-risposta">
+                {b.elementi.map((e, i) => (
+                  <Elemento key={i} e={e} parole={parole} />
+                ))}
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  const inizio = ricerca.trim() === ''
 
   return (
     <section className="card guida">
@@ -138,6 +201,15 @@ export function SchedaGuida(): React.JSX.Element {
           </button>
         )}
       </div>
+      {inizio && (
+        <>
+          <h3 className="guida-gruppo">Cosa vuoi fare?</h3>
+          <div className="guida-compiti">{COSA_VUOI_FARE.map((c) => compito(c))}</div>
+          <h3 className="guida-gruppo">Se qualcosa non va</h3>
+          <div className="guida-guai">{SE_QUALCOSA_NON_VA.map((c) => compito(c, true))}</div>
+          <h3 className="guida-gruppo">Tutti gli argomenti</h3>
+        </>
+      )}
       <p className="guida-legenda">
         <Testo testo="Clicca un argomento per leggerlo. Dove vedi [[A > B > C]] clicca in questo ordine." parole={[]} />
       </p>
@@ -147,7 +219,7 @@ export function SchedaGuida(): React.JSX.Element {
       ) : (
         <nav className="guida-righe" aria-label="Argomenti della guida">
           {trovati.map((a) => (
-            <button key={a.id} className="guida-riga" onClick={() => setApertoId(a.id)}>
+            <button key={a.id} className="guida-riga" onClick={() => apri(a.id)}>
               <span className="guida-riga-titolo">{a.titolo}</span>
               <span className="guida-riga-breve">{a.breve}</span>
               <ChevronRight size={18} className="guida-riga-freccia" aria-hidden="true" />
@@ -156,40 +228,6 @@ export function SchedaGuida(): React.JSX.Element {
         </nav>
       )}
 
-      {aperto && (
-        <Modale
-          className="modal-lg modal-guida"
-          overlayClassName="modal-overlay-contenuto"
-          onConferma={() => setApertoId(null)}
-        >
-          <div className="modal-testata">
-            <h3>{aperto.titolo}</h3>
-            <button className="primary" onClick={() => setApertoId(null)}>
-              Chiudi
-            </button>
-          </div>
-          <div className="guida-testo">
-            {aperto.blocchi.map((b, n) => (
-              <details
-                key={`${aperto.id} ${b.titolo}`}
-                className="guida-blocco"
-                open={daAprire.length > 0 ? daAprire.includes(b.titolo) : n === 0}
-              >
-                <summary>
-                  <span>
-                    <Testo testo={b.titolo} parole={parole} />
-                  </span>
-                </summary>
-                <div className="guida-risposta">
-                  {b.elementi.map((e, i) => (
-                    <Elemento key={i} e={e} parole={parole} />
-                  ))}
-                </div>
-              </details>
-            ))}
-          </div>
-        </Modale>
-      )}
     </section>
   )
 }
